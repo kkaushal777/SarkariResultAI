@@ -1,0 +1,23 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 4rem auto;">
+    <h2 style="margin-bottom: 1.5rem; text-align: center; color: #004d99;">Admin Login</h2>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autofocus>
+            <small>Enter the admin password to access the control panel.</small>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+    </form>
+    
+    <div style="margin-top: 1.5rem; text-align: center;">
+        <a href="{{ url_for('index') }}" style="color: #6c757d; text-decoration: none;">← Back to Website</a>
+    </div>
+</div>
+{% endblock %}

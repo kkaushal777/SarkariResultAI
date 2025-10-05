@@ -16,6 +16,13 @@ from src.utils.html_parser import HTMLParserUtil
 # For backward compatibility
 from src.tgtanswer import save_csv, save_json
 
+# Database and models
+from db import init_db, get_db
+from src.models.job import Job
+
+# Admin blueprint
+from admin_routes import admin_bp
+
 # Set up logging - common in government applications
 logging.basicConfig(
     level=logging.INFO,
@@ -31,6 +38,14 @@ app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'downloads'
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # 10 MB max upload size
 app.secret_key = os.environ.get('SECRET_KEY', 'sarkari_naukari_result_analyzer_default_key')
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=24)  # Admin session duration
+
+# Register admin blueprint
+app.register_blueprint(admin_bp)
+
+# Initialize database
+init_db()
+logger.info("Database initialized successfully")
 
 # Government sites often track server info
 server_info = {
@@ -355,605 +370,168 @@ def contact():
 
 @app.route('/jobs')
 def job_listings():
+    """Display job listings from database"""
     category = request.args.get('category', 'all')
     
-    # Sample job categories with counts - in production this would come from a database
-    categories = [
-        {"name": "Latest Jobs", "url": url_for('job_listings', category='latest'), "count": 42},
-        {"name": "Results", "url": url_for('job_listings', category='result'), "count": 37},
-        {"name": "Admit Cards", "url": url_for('job_listings', category='admit_card'), "count": 21},
-        {"name": "Answer Keys", "url": url_for('job_listings', category='answer_key'), "count": 18},
-        {"name": "Syllabus", "url": url_for('job_listings', category='syllabus'), "count": 15},
-        {"name": "Admissions", "url": url_for('job_listings', category='admission'), "count": 12}
-    ]
+    db = get_db()
     
-    # Sample job listings - in production this would come from a database
-    jobs = [
-        {
-            "id": "upsc-epfo-ssa",
-            "title": "UPSC EPFO Social Security Assistant Recruitment 2025",
-            "category": "latest",
-            "date": "05 Oct 2025",
-            "organization": "UPSC",
-            "status": "Apply Now"
-        },
-        {
-            "id": "aiims-norcet-9",
-            "title": "AIIMS Nursing Officer NORCET 9th Phase Stage-II Result 2025",
-            "category": "result",
-            "date": "03 Oct 2025",
-            "organization": "AIIMS",
-            "status": "Out"
-        },
-        {
-            "id": "railway-blw",
-            "title": "Railway BLW Apprentice Online Form 2025",
-            "category": "latest",
-            "date": "02 Oct 2025",
-            "organization": "Railway",
-            "status": "Apply Now"
-        },
-        {
-            "id": "ssc-cgl",
-            "title": "SSC CGL Tier II Admit Card 2025",
-            "category": "admit_card",
-            "date": "01 Oct 2025",
-            "organization": "SSC",
-            "status": "Download Now"
-        },
-        {
-            "id": "ibps-po",
-            "title": "IBPS PO Mains Result 2025",
-            "category": "result",
-            "date": "30 Sep 2025",
-            "organization": "IBPS",
-            "status": "Out"
-        },
-        {
-            "id": "upsc-cse",
-            "title": "UPSC CSE Prelims Answer Key 2025",
-            "category": "answer_key",
-            "date": "28 Sep 2025",
-            "organization": "UPSC",
-            "status": "Available"
-        },
-        {
-            "id": "bihar-stet",
-            "title": "Bihar STET 2025 Online Form",
-            "category": "latest",
-            "date": "06 Oct 2025",
-            "organization": "Bihar STET",
-            "status": "Last Date Today"
-        },
-        {
-            "id": "bihar-police",
-            "title": "Bihar Police CSBC Constable Online Form 2025",
-            "category": "latest",
-            "date": "05 Oct 2025",
-            "organization": "Bihar Police",
-            "status": "Apply Now"
-        },
-        {
-            "id": "dsssb-tgt",
-            "title": "DSSSB TGT Teacher Online Form 2025",
-            "category": "latest",
-            "date": "04 Oct 2025",
-            "organization": "DSSSB",
-            "status": "Apply Now"
-        },
-        {
-            "id": "up-police",
-            "title": "UP Police Constable Form (19,220 Posts)",
-            "category": "latest",
-            "date": "03 Oct 2025",
-            "organization": "UP Police",
-            "status": "Apply Now"
-        },
-        {
-            "id": "up-scholarship",
-            "title": "UP Scholarship Online Form 2025-26",
-            "category": "admission",
-            "date": "02 Oct 2025",
-            "organization": "UP Government",
-            "status": "Apply Now"
-        },
-        {
-            "id": "upsc-nda",
-            "title": "UPSC NDA II Result 2025",
-            "category": "result",
-            "date": "05 Oct 2025",
-            "organization": "UPSC",
-            "status": "Out"
-        },
-        {
-            "id": "rrb-alp",
-            "title": "Railway RRB ALP 01/2024 CBAT Result With Score Card 2025",
-            "category": "result",
-            "date": "04 Oct 2025",
-            "organization": "RRB",
-            "status": "Out"
-        },
-        {
-            "id": "ib-security",
-            "title": "IB JI Intelligence Officer (Tech) Exam City/Exam Centre 2025",
-            "category": "admit_card",
-            "date": "05 Oct 2025",
-            "organization": "IB",
-            "status": "Out"
-        },
-        {
-            "id": "rrb-ntpc-exam",
-            "title": "RRB NTPC Graduate CBT-02 Exam City Details 2025",
-            "category": "admit_card",
-            "date": "03 Oct 2025",
-            "organization": "RRB",
-            "status": "Out"
-        }
-    ]
-    
-    # Filter jobs by category if specified
-    if category != 'all':
-        filtered_jobs = [job for job in jobs if job["category"] == category]
-    else:
-        filtered_jobs = jobs
-    
-    return render_template('job_listings.html', 
-                          jobs=filtered_jobs, 
-                          categories=categories, 
-                          selected_category=category)
+    try:
+        # Get published jobs (not archived)
+        query = db.query(Job).filter(Job.published == True, Job.archived == False)
+        
+        # Filter by category if specified
+        if category != 'all':
+            query = query.filter(Job.category == category)
+        
+        # Order by priority and date
+        jobs_from_db = query.order_by(Job.display_priority.desc(), Job.posted_date_iso.desc()).all()
+        
+        # Convert to dict format for template compatibility
+        jobs = [job.to_dict() for job in jobs_from_db]
+        
+        # Calculate category counts
+        categories = [
+            {
+                "name": "Latest Jobs", 
+                "url": url_for('job_listings', category='latest'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'latest').count()
+            },
+            {
+                "name": "Results", 
+                "url": url_for('job_listings', category='result'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'result').count()
+            },
+            {
+                "name": "Admit Cards", 
+                "url": url_for('job_listings', category='admit_card'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'admit_card').count()
+            },
+            {
+                "name": "Answer Keys", 
+                "url": url_for('job_listings', category='answer_key'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'answer_key').count()
+            },
+            {
+                "name": "Syllabus", 
+                "url": url_for('job_listings', category='syllabus'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'syllabus').count()
+            },
+            {
+                "name": "Admissions", 
+                "url": url_for('job_listings', category='admission'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'admission').count()
+            }
+        ]
+        
+        return render_template('job_listings.html', 
+                              jobs=jobs, 
+                              categories=categories, 
+                              selected_category=category)
+    finally:
+        db.close()
 
 @app.route('/job/<job_id>')
 def job_details(job_id):
-    # In production, fetch this from a database using job_id
-    # For this example, we'll use the AIIMS Nursing Officer job as a sample
+    """Display job detail page from database"""
+    db = get_db()
     
-    if job_id == "aiims-norcet-9":
+    try:
+        # Fetch job by slug
+        job = db.query(Job).filter(Job.slug == job_id, Job.published == True, Job.archived == False).first()
+        
+        if not job:
+            # Job not found
+            return render_template('error.html', 
+                                  error=f"Job posting '{job_id}' not found or is no longer available.",
+                                  error_code="ERR-JOB-404"), 404
+        
+        # Calculate category counts for sidebar
+        categories = [
+            {
+                "name": "Latest Jobs", 
+                "url": url_for('job_listings', category='latest'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'latest').count()
+            },
+            {
+                "name": "Results", 
+                "url": url_for('job_listings', category='result'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'result').count()
+            },
+            {
+                "name": "Admit Cards", 
+                "url": url_for('job_listings', category='admit_card'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'admit_card').count()
+            },
+            {
+                "name": "Answer Keys", 
+                "url": url_for('job_listings', category='answer_key'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'answer_key').count()
+            },
+            {
+                "name": "Syllabus", 
+                "url": url_for('job_listings', category='syllabus'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'syllabus').count()
+            },
+            {
+                "name": "Admissions", 
+                "url": url_for('job_listings', category='admission'), 
+                "count": db.query(Job).filter(Job.published == True, Job.archived == False, Job.category == 'admission').count()
+            }
+        ]
+        
+        # Get recent posts (5 most recent excluding current)
+        recent_posts_query = db.query(Job).filter(
+            Job.published == True, 
+            Job.archived == False, 
+            Job.id != job.id
+        ).order_by(Job.created_at.desc()).limit(5).all()
+        
+        recent_posts = [
+            {
+                "title": rp.title,
+                "url": url_for('job_details', job_id=rp.slug),
+                "date": rp.posted_date.split()[0:2] if rp.posted_date else "N/A"  # "05 Oct"
+            }
+            for rp in recent_posts_query
+        ]
+        
+        # Prepare job data for template (keeping backward compatibility)
         job_data = {
-            "job_title": "AIIMS Nursing Officer NORCET 9th Phase Stage-II Result 2025",
-            "job_post_date": "03 October 2025",
-            "job_post_time": "5:51 pm",
-            "job_description": """
-                <p>All India Institute of Medical Sciences (AIIMS), New Delhi, has released the Stage II Result on its official website for the NORCET 9th Phase. The exam was conducted in 27 September 2025, and the last date to submit the application form was 11 August 2025. Candidates can check their Result using Enrollment Number, Registration Number, or Date of Birth by logging into the portal. The direct link is provided below.</p>
-            """,
-            "job_status": "Out",
-            "organization_name": "AIIMS NORCET 9th Phase Examination 2025",
-            "organization_short_name": "AIIMS",
-            "important_dates": [
-                {"label": "Online Apply Start Date", "value": "22 July 2025"},
-                {"label": "Online Apply Last Date", "value": "11 August 2025"},
-                {"label": "Last Date For Fee Payment", "value": "11 August 2025"},
-                {"label": "Exam Date", "value": "14 September 2025"},
-                {"label": "Admit Card", "value": "11 September 2025"},
-                {"label": "Result Declared Date", "value": "18 September 2025"},
-                {"label": "Stage II Exam Date", "value": "27 September 2025"},
-                {"label": "Stage II Admit Card", "value": "24 September 2025"},
-                {"label": "Result Declared Date", "value": "03 October 2025 Available Now"}
-            ],
-            "application_fees": [
-                {"category": "For General, OBC", "amount": "₹ 3000/-"},
-                {"category": "For SC / ST, EWS", "amount": "₹ 2400/–"},
-                {"category": "For PwD", "amount": "₹ 00/-"}
-            ],
-            "payment_methods": [
-                "Debit Card", "Credit Card", "Internet Banking", "IMPS", "Cash Card / Mobile Wallet"
-            ],
-            "age_limits": [
-                {"label": "Minimum Age", "value": "18 Years"},
-                {"label": "Maximum Age", "value": "30 Years"}
-            ],
-            "age_limit_date": "11 August 2025",
-            "total_posts": "N/A",
-            "position_name": "NORCET 9th Phase",
-            "recruitment_year": "2025",
-            "vacancies": [
-                {
-                    "post_name": "Nursing Officer AIIMS",
-                    "eligibility": "Candidates must have B.Sc. Nursing or a Diploma in General Nursing & Midwifery with 2 years of experience in a 50-bed hospital and registration with the State/Nursing Council. Check the official notification for full details."
-                }
-            ],
-            "related_job_title": "Railway BLW Apprentice Online Form 2025",
-            "related_job_link": url_for('job_details', job_id='railway-blw'),
-            "how_to_steps": [
-                "Visit the official AIIMS Exams website (All India Institute of Medical Sciences).",
-                "On the homepage, go to the \"Result\" section.",
-                "Click on the link for \"NORCET 9 Result 2025\".",
-                "Enter your Registration ID, Password/Date of Birth, and Captcha code.",
-                "Click on Login / Submit.",
-                "Your Result will appear on the screen.",
-                "Download it and take a printout."
-            ],
-            "selection_process": [
-                {"name": "Stage-I", "description": "Pre CBT Exam"},
-                {"name": "Stage-II", "description": "Mains CBT Exam"}
-            ],
-            "important_links": [
-                {"label": "Download Stage-II Result", "url": "#", "button_text": "Click Here"},
-                {"label": "Download Stage II Admit Card", "url": "#", "button_text": "Click Here"},
-                {"label": "Download Result", "url": "#", "button_text": "Click Here"},
-                {"label": "Download Admit Card", "url": "#", "button_text": "Click Here"},
-                {"label": "Apply Online Link", "url": "#", "button_text": "Click Here"},
-                {"label": "Check Official Notification", "url": "#", "button_text": "Click Here"},
-                {"label": "AIIMS Official Website", "url": "#", "button_text": "Click Here"}
-            ],
-            "recent_posts": [
-                {"title": "Railway BLW Apprentice Online Form 2025", "url": url_for('job_details', job_id='railway-blw'), "date": "02 Oct"},
-                {"title": "SSC CGL Tier II Admit Card 2025", "url": url_for('job_details', job_id='ssc-cgl'), "date": "01 Oct"},
-                {"title": "IBPS PO Mains Result 2025", "url": url_for('job_details', job_id='ibps-po'), "date": "30 Sep"},
-                {"title": "UPSC CSE Prelims Answer Key 2025", "url": url_for('job_details', job_id='upsc-cse'), "date": "28 Sep"},
-                {"title": "RRB NTPC Result 2025", "url": "#", "date": "25 Sep"}
-            ],
-            "categories": [
-                {"name": "Latest Jobs", "url": url_for('job_listings', category='latest'), "count": 42},
-                {"name": "Results", "url": url_for('job_listings', category='result'), "count": 37},
-                {"name": "Admit Cards", "url": url_for('job_listings', category='admit_card'), "count": 21},
-                {"name": "Answer Keys", "url": url_for('job_listings', category='answer_key'), "count": 18},
-                {"name": "Syllabus", "url": url_for('job_listings', category='syllabus'), "count": 15},
-                {"name": "Admissions", "url": url_for('job_listings', category='admission'), "count": 12}
-            ]
+            "job_title": job.title,
+            "job_post_date": job.posted_date or "N/A",
+            "job_post_time": "",  # Can be added as a field later
+            "job_description": job.description_html or "",
+            "job_status": job.status_badge or "",
+            "organization_name": job.organization or "",
+            "organization_short_name": job.organization or "",
+            "important_dates": job.get_important_dates(),
+            "application_fees": job.get_application_fees(),
+            "payment_methods": job.get_payment_methods(),
+            "age_limits": job.get_age_limits(),
+            "age_limit_date": job.age_limit_date or "",
+            "total_posts": job.total_posts or "N/A",
+            "position_name": job.position_name or "",
+            "recruitment_year": job.recruitment_year or "",
+            "vacancies": job.get_vacancies(),
+            "related_job_title": recent_posts[0]["title"] if recent_posts else "",
+            "related_job_link": recent_posts[0]["url"] if recent_posts else "#",
+            "how_to_steps": job.get_how_to_steps(),
+            "selection_process": job.get_selection_process(),
+            "important_links": job.get_important_links(),
+            "recent_posts": recent_posts,
+            "categories": categories
         }
+        
         return render_template('job_posting.html', **job_data)
-    
-    elif job_id == "upsc-epfo-ssa":
-        job_data = {
-            "job_title": "UPSC EPFO Social Security Assistant Recruitment 2025",
-            "job_post_date": "05 October 2025",
-            "job_post_time": "10:30 am",
-            "job_description": """
-                <p>Union Public Service Commission (UPSC) has released notification for the recruitment of Social Security Assistant (SSA) in Employees' Provident Fund Organization (EPFO). Interested candidates can apply online through the UPSC official website from 05 October 2025 to 25 October 2025. This is a great opportunity for candidates looking for a stable government job with attractive benefits.</p>
-            """,
-            "job_status": "Apply Now",
-            "organization_name": "Union Public Service Commission (EPFO Recruitment)",
-            "organization_short_name": "UPSC",
-            "important_dates": [
-                {"label": "Notification Release Date", "value": "05 October 2025"},
-                {"label": "Online Apply Start Date", "value": "05 October 2025"},
-                {"label": "Online Apply Last Date", "value": "25 October 2025"},
-                {"label": "Last Date For Fee Payment", "value": "25 October 2025"},
-                {"label": "Prelims Exam Date", "value": "30 November 2025"},
-                {"label": "Prelims Admit Card", "value": "20 November 2025"},
-                {"label": "Prelims Result Date", "value": "15 December 2025"},
-                {"label": "Mains Exam Date", "value": "15 January 2026"},
-                {"label": "Mains Admit Card", "value": "05 January 2026"},
-                {"label": "Final Result Date", "value": "15 February 2026"}
-            ],
-            "application_fees": [
-                {"category": "For General/OBC/EWS", "amount": "₹ 750/-"},
-                {"category": "For SC/ST/PwBD/Women", "amount": "₹ 0/-"}
-            ],
-            "payment_methods": [
-                "Debit Card", "Credit Card", "Internet Banking", "UPI"
-            ],
-            "age_limits": [
-                {"label": "Minimum Age", "value": "21 Years"},
-                {"label": "Maximum Age", "value": "30 Years"}
-            ],
-            "age_limit_date": "25 October 2025",
-            "total_posts": "1,250",
-            "position_name": "Social Security Assistant",
-            "recruitment_year": "2025",
-            "vacancies": [
-                {
-                    "post_name": "Social Security Assistant (SSA)",
-                    "eligibility": "Bachelor's degree from a recognized University or Institute. Proficiency in Computer Applications. Knowledge of official language (Hindi) of the Central Government."
-                }
-            ],
-            "related_job_title": "SSC CGL Tier II Admit Card 2025",
-            "related_job_link": url_for('job_details', job_id='ssc-cgl'),
-            "how_to_steps": [
-                "Visit the official UPSC website (upsc.gov.in).",
-                "On the homepage, go to the \"Recruitment\" section.",
-                "Click on the link for \"EPFO Social Security Assistant Recruitment 2025\".",
-                "Register yourself if you are a new user or log in with your existing credentials.",
-                "Fill in the application form with all required details.",
-                "Upload scanned copies of photograph and signature in the specified format.",
-                "Pay the application fee as applicable.",
-                "Submit your application and take a printout for future reference."
-            ],
-            "selection_process": [
-                {"name": "Preliminary Examination", "description": "Objective type paper of 100 marks"},
-                {"name": "Main Examination", "description": "Descriptive paper of 200 marks"},
-                {"name": "Skill Test", "description": "Computer proficiency test (qualifying in nature)"}
-            ],
-            "important_links": [
-                {"label": "Apply Online Link", "url": "#", "button_text": "Click Here"},
-                {"label": "Check Official Notification", "url": "#", "button_text": "Click Here"},
-                {"label": "UPSC Official Website", "url": "#", "button_text": "Click Here"},
-                {"label": "Download Information Brochure", "url": "#", "button_text": "Click Here"},
-                {"label": "EPFO Official Website", "url": "#", "button_text": "Click Here"}
-            ],
-            "recent_posts": [
-                {"title": "AIIMS Nursing Officer NORCET Result", "url": url_for('job_details', job_id='aiims-norcet-9'), "date": "03 Oct"},
-                {"title": "Railway BLW Apprentice Online Form", "url": url_for('job_details', job_id='railway-blw'), "date": "02 Oct"},
-                {"title": "SSC CGL Tier II Admit Card", "url": url_for('job_details', job_id='ssc-cgl'), "date": "01 Oct"},
-                {"title": "IBPS PO Mains Result", "url": url_for('job_details', job_id='ibps-po'), "date": "30 Sep"},
-                {"title": "UPSC CSE Prelims Answer Key", "url": url_for('job_details', job_id='upsc-cse'), "date": "28 Sep"}
-            ],
-            "categories": [
-                {"name": "Latest Jobs", "url": url_for('job_listings', category='latest'), "count": 42},
-                {"name": "Results", "url": url_for('job_listings', category='result'), "count": 37},
-                {"name": "Admit Cards", "url": url_for('job_listings', category='admit_card'), "count": 21},
-                {"name": "Answer Keys", "url": url_for('job_listings', category='answer_key'), "count": 18},
-                {"name": "Syllabus", "url": url_for('job_listings', category='syllabus'), "count": 15},
-                {"name": "Admissions", "url": url_for('job_listings', category='admission'), "count": 12}
-            ]
-        }
-        return render_template('job_posting.html', **job_data)
-    
-    elif job_id == "railway-blw":
-        job_data = {
-            "job_title": "Railway BLW Apprentice Online Form 2025",
-            "job_post_date": "02 October 2025",
-            "job_post_time": "2:30 pm",
-            "job_description": """
-                <p>Railway BLW (Bharat Heavy Electricals Limited) has announced recruitment for Apprentice positions. This is an excellent opportunity for candidates who wish to start their career in the Indian Railways. Online applications are invited from eligible candidates for various trade apprentice positions.</p>
-            """,
-            "job_status": "Apply Now",
-            "organization_name": "Railway BLW Apprentice Recruitment 2025",
-            "organization_short_name": "Railway BLW",
-            "important_dates": [
-                {"label": "Online Apply Start Date", "value": "02 October 2025"},
-                {"label": "Online Apply Last Date", "value": "25 October 2025"},
-                {"label": "Last Date For Fee Payment", "value": "25 October 2025"}
-            ],
-            "application_fees": [
-                {"category": "For All Categories", "amount": "₹ 100/-"}
-            ],
-            "payment_methods": ["Debit Card", "Credit Card", "Internet Banking", "UPI"],
-            "age_limits": [
-                {"label": "Minimum Age", "value": "15 Years"},
-                {"label": "Maximum Age", "value": "24 Years"}
-            ],
-            "age_limit_date": "02 October 2025",
-            "total_posts": "Various",
-            "position_name": "Apprentice",
-            "recruitment_year": "2025",
-            "vacancies": [
-                {"post_name": "Trade Apprentice", "eligibility": "10th / ITI passed in relevant trade"}
-            ],
-            "related_job_title": "UPSC EPFO SSA Recruitment 2025",
-            "related_job_link": url_for('job_details', job_id='upsc-epfo-ssa'),
-            "how_to_steps": [
-                "Visit the official Railway BLW website.",
-                "Click on 'Apprentice Recruitment 2025' notification.",
-                "Read all instructions carefully.",
-                "Click on 'Apply Online' link.",
-                "Fill the application form with correct details.",
-                "Upload required documents.",
-                "Pay application fee.",
-                "Submit the form and take printout."
-            ],
-            "selection_process": [
-                {"name": "Merit List", "description": "Based on 10th/ITI marks"}
-            ],
-            "important_links": [
-                {"label": "Apply Online", "url": "#", "button_text": "Click Here"},
-                {"label": "Download Notification", "url": "#", "button_text": "Click Here"},
-                {"label": "Official Website", "url": "#", "button_text": "Click Here"}
-            ],
-            "recent_posts": [
-                {"title": "UPSC EPFO SSA Recruitment 2025", "url": url_for('job_details', job_id='upsc-epfo-ssa'), "date": "05 Oct"},
-                {"title": "AIIMS NORCET 9 Result", "url": url_for('job_details', job_id='aiims-norcet-9'), "date": "03 Oct"},
-                {"title": "SSC CGL Tier II Admit Card", "url": url_for('job_details', job_id='ssc-cgl'), "date": "01 Oct"}
-            ],
-            "categories": [
-                {"name": "Latest Jobs", "url": url_for('job_listings', category='latest'), "count": 42},
-                {"name": "Results", "url": url_for('job_listings', category='result'), "count": 37},
-                {"name": "Admit Cards", "url": url_for('job_listings', category='admit_card'), "count": 21},
-                {"name": "Answer Keys", "url": url_for('job_listings', category='answer_key'), "count": 18},
-                {"name": "Syllabus", "url": url_for('job_listings', category='syllabus'), "count": 15},
-                {"name": "Admissions", "url": url_for('job_listings', category='admission'), "count": 12}
-            ]
-        }
-        return render_template('job_posting.html', **job_data)
-    
-    elif job_id == "ssc-cgl":
-        job_data = {
-            "job_title": "SSC CGL Tier II Admit Card 2025",
-            "job_post_date": "01 October 2025",
-            "job_post_time": "11:00 am",
-            "job_description": """
-                <p>Staff Selection Commission has released the Tier II admit card for Combined Graduate Level (CGL) Examination 2025. Candidates who have qualified in Tier I can download their admit card from the official SSC website using their registration number and password.</p>
-            """,
-            "job_status": "Download Now",
-            "organization_name": "Staff Selection Commission CGL Tier II 2025",
-            "organization_short_name": "SSC",
-            "important_dates": [
-                {"label": "Admit Card Release Date", "value": "01 October 2025"},
-                {"label": "Tier II Exam Date", "value": "15 October 2025 to 20 October 2025"}
-            ],
-            "application_fees": [
-                {"category": "Already Paid", "amount": "N/A"}
-            ],
-            "payment_methods": ["N/A"],
-            "age_limits": [
-                {"label": "As per Tier I", "value": "18-30 Years"}
-            ],
-            "age_limit_date": "N/A",
-            "total_posts": "Various",
-            "position_name": "Combined Graduate Level",
-            "recruitment_year": "2025",
-            "vacancies": [
-                {"post_name": "Assistant Section Officer, Inspector, etc.", "eligibility": "Graduate from recognized university"}
-            ],
-            "related_job_title": "IBPS PO Mains Result",
-            "related_job_link": url_for('job_details', job_id='ibps-po'),
-            "how_to_steps": [
-                "Visit SSC official website (ssc.nic.in).",
-                "Click on 'Admit Card' section.",
-                "Select 'CGL Tier II Admit Card 2025'.",
-                "Enter Registration Number and Password.",
-                "Submit and download admit card.",
-                "Take printout for exam day."
-            ],
-            "selection_process": [
-                {"name": "Tier I", "description": "Computer Based Test (Qualified)"},
-                {"name": "Tier II", "description": "Computer Based Test (Current Stage)"},
-                {"name": "Tier III", "description": "Descriptive Test"},
-                {"name": "Document Verification", "description": "Final Stage"}
-            ],
-            "important_links": [
-                {"label": "Download Admit Card", "url": "#", "button_text": "Click Here"},
-                {"label": "Exam Instructions", "url": "#", "button_text": "Click Here"},
-                {"label": "SSC Official Website", "url": "#", "button_text": "Click Here"}
-            ],
-            "recent_posts": [
-                {"title": "Railway BLW Apprentice Form", "url": url_for('job_details', job_id='railway-blw'), "date": "02 Oct"},
-                {"title": "AIIMS NORCET 9 Result", "url": url_for('job_details', job_id='aiims-norcet-9'), "date": "03 Oct"}
-            ],
-            "categories": [
-                {"name": "Latest Jobs", "url": url_for('job_listings', category='latest'), "count": 42},
-                {"name": "Results", "url": url_for('job_listings', category='result'), "count": 37},
-                {"name": "Admit Cards", "url": url_for('job_listings', category='admit_card'), "count": 21},
-                {"name": "Answer Keys", "url": url_for('job_listings', category='answer_key'), "count": 18},
-                {"name": "Syllabus", "url": url_for('job_listings', category='syllabus'), "count": 15},
-                {"name": "Admissions", "url": url_for('job_listings', category='admission'), "count": 12}
-            ]
-        }
-        return render_template('job_posting.html', **job_data)
-    
-    elif job_id == "ibps-po":
-        job_data = {
-            "job_title": "IBPS PO Mains Result 2025",
-            "job_post_date": "30 September 2025",
-            "job_post_time": "6:00 pm",
-            "job_description": """
-                <p>Institute of Banking Personnel Selection (IBPS) has declared the Mains Exam Result for Probationary Officer (PO) recruitment 2025. Candidates who appeared in the mains examination can check their result on the official IBPS website using their registration number and password.</p>
-            """,
-            "job_status": "Out",
-            "organization_name": "Institute of Banking Personnel Selection PO 2025",
-            "organization_short_name": "IBPS",
-            "important_dates": [
-                {"label": "Mains Exam Date", "value": "10 September 2025"},
-                {"label": "Result Declared Date", "value": "30 September 2025"},
-                {"label": "Interview Date", "value": "To be announced"}
-            ],
-            "application_fees": [
-                {"category": "Already Paid", "amount": "N/A"}
-            ],
-            "payment_methods": ["N/A"],
-            "age_limits": [
-                {"label": "Minimum Age", "value": "20 Years"},
-                {"label": "Maximum Age", "value": "30 Years"}
-            ],
-            "age_limit_date": "As per notification",
-            "total_posts": "Various",
-            "position_name": "Probationary Officer",
-            "recruitment_year": "2025",
-            "vacancies": [
-                {"post_name": "Probationary Officer", "eligibility": "Graduate in any discipline from recognized university"}
-            ],
-            "related_job_title": "SSC CGL Tier II Admit Card",
-            "related_job_link": url_for('job_details', job_id='ssc-cgl'),
-            "how_to_steps": [
-                "Visit IBPS official website (ibps.in).",
-                "Click on 'CRP PO/MT XV Result' link.",
-                "Enter Registration Number and Password.",
-                "Submit and view your result.",
-                "Download result PDF.",
-                "Take printout for future reference."
-            ],
-            "selection_process": [
-                {"name": "Prelims", "description": "Computer Based Test (Qualified)"},
-                {"name": "Mains", "description": "Computer Based Test (Current Result)"},
-                {"name": "Interview", "description": "Personal Interview (Upcoming)"}
-            ],
-            "important_links": [
-                {"label": "Check Result", "url": "#", "button_text": "Click Here"},
-                {"label": "Download Score Card", "url": "#", "button_text": "Click Here"},
-                {"label": "IBPS Official Website", "url": "#", "button_text": "Click Here"}
-            ],
-            "recent_posts": [
-                {"title": "SSC CGL Tier II Admit Card", "url": url_for('job_details', job_id='ssc-cgl'), "date": "01 Oct"},
-                {"title": "Railway BLW Apprentice", "url": url_for('job_details', job_id='railway-blw'), "date": "02 Oct"}
-            ],
-            "categories": [
-                {"name": "Latest Jobs", "url": url_for('job_listings', category='latest'), "count": 42},
-                {"name": "Results", "url": url_for('job_listings', category='result'), "count": 37},
-                {"name": "Admit Cards", "url": url_for('job_listings', category='admit_card'), "count": 21},
-                {"name": "Answer Keys", "url": url_for('job_listings', category='answer_key'), "count": 18},
-                {"name": "Syllabus", "url": url_for('job_listings', category='syllabus'), "count": 15},
-                {"name": "Admissions", "url": url_for('job_listings', category='admission'), "count": 12}
-            ]
-        }
-        return render_template('job_posting.html', **job_data)
-    
-    elif job_id == "upsc-cse":
-        job_data = {
-            "job_title": "UPSC CSE Prelims Answer Key 2025",
-            "job_post_date": "28 September 2025",
-            "job_post_time": "4:00 pm",
-            "job_description": """
-                <p>Union Public Service Commission has released the preliminary examination answer key for Civil Services Examination (CSE) 2025. Candidates can download the answer key and submit objections if any, before the deadline. The answer key is available for both General Studies Paper I and II (CSAT).</p>
-            """,
-            "job_status": "Available",
-            "organization_name": "Union Public Service Commission Civil Services 2025",
-            "organization_short_name": "UPSC",
-            "important_dates": [
-                {"label": "Prelims Exam Date", "value": "25 August 2025"},
-                {"label": "Answer Key Release Date", "value": "28 September 2025"},
-                {"label": "Last Date for Objections", "value": "08 October 2025"},
-                {"label": "Final Answer Key", "value": "15 October 2025"},
-                {"label": "Prelims Result Date", "value": "30 October 2025"}
-            ],
-            "application_fees": [
-                {"category": "Already Paid", "amount": "N/A"}
-            ],
-            "payment_methods": ["N/A"],
-            "age_limits": [
-                {"label": "Minimum Age", "value": "21 Years"},
-                {"label": "Maximum Age", "value": "32 Years"}
-            ],
-            "age_limit_date": "As per notification",
-            "total_posts": "Various",
-            "position_name": "Civil Services",
-            "recruitment_year": "2025",
-            "vacancies": [
-                {"post_name": "IAS, IPS, IFS, IRS, etc.", "eligibility": "Graduate from recognized university"}
-            ],
-            "related_job_title": "UPSC EPFO SSA Recruitment",
-            "related_job_link": url_for('job_details', job_id='upsc-epfo-ssa'),
-            "how_to_steps": [
-                "Visit UPSC official website (upsc.gov.in).",
-                "Go to 'Examination' section.",
-                "Click on 'Answer Key' link.",
-                "Select 'CSE Prelims 2025 Answer Key'.",
-                "Download the PDF file.",
-                "To submit objections, login with credentials.",
-                "Fill objection form and submit."
-            ],
-            "selection_process": [
-                {"name": "Prelims", "description": "Objective Type Exam (Current Stage)"},
-                {"name": "Mains", "description": "Written Exam"},
-                {"name": "Interview", "description": "Personality Test"}
-            ],
-            "important_links": [
-                {"label": "Download Answer Key", "url": "#", "button_text": "Click Here"},
-                {"label": "Submit Objections", "url": "#", "button_text": "Click Here"},
-                {"label": "UPSC Official Website", "url": "#", "button_text": "Click Here"}
-            ],
-            "recent_posts": [
-                {"title": "UPSC EPFO SSA Recruitment", "url": url_for('job_details', job_id='upsc-epfo-ssa'), "date": "05 Oct"},
-                {"title": "IBPS PO Mains Result", "url": url_for('job_details', job_id='ibps-po'), "date": "30 Sep"}
-            ],
-            "categories": [
-                {"name": "Latest Jobs", "url": url_for('job_listings', category='latest'), "count": 42},
-                {"name": "Results", "url": url_for('job_listings', category='result'), "count": 37},
-                {"name": "Admit Cards", "url": url_for('job_listings', category='admit_card'), "count": 21},
-                {"name": "Answer Keys", "url": url_for('job_listings', category='answer_key'), "count": 18},
-                {"name": "Syllabus", "url": url_for('job_listings', category='syllabus'), "count": 15},
-                {"name": "Admissions", "url": url_for('job_listings', category='admission'), "count": 12}
-            ]
-        }
-        return render_template('job_posting.html', **job_data)
-    
-    # For other job IDs, you would fetch data from database
-    # For now, redirect to job listings if job not found
-    return redirect(url_for('job_listings'))
+        
+    finally:
+        db.close()
 
 @app.route('/admin/status')
 def admin_status():
     """Simple status endpoint for monitoring - common in government applications"""
     # Check if there's an admin access code
+    access_code = request.args.get('code')
     access_code = request.args.get('code')
     if access_code != os.environ.get('ADMIN_CODE', 'sarkari_admin'):
         return jsonify({

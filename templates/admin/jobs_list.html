@@ -1,0 +1,98 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Manage Jobs{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h2>Job Listings</h2>
+    <a href="{{ url_for('admin.job_new') }}" class="btn btn-primary">+ Add New Job</a>
+</div>
+
+<div class="card">
+    <div class="tabs">
+        <a href="{{ url_for('admin.jobs_list', filter='published') }}" class="{% if filter_type == 'published' %}active{% endif %}">
+            Published <span class="badge badge-success">{{ published_count }}</span>
+        </a>
+        <a href="{{ url_for('admin.jobs_list', filter='draft') }}" class="{% if filter_type == 'draft' %}active{% endif %}">
+            Drafts <span class="badge badge-warning">{{ draft_count }}</span>
+        </a>
+        <a href="{{ url_for('admin.jobs_list', filter='archived') }}" class="{% if filter_type == 'archived' %}active{% endif %}">
+            Archived <span class="badge badge-secondary">{{ archived_count }}</span>
+        </a>
+        <a href="{{ url_for('admin.jobs_list', filter='all') }}" class="{% if filter_type == 'all' %}active{% endif %}">
+            All <span class="badge badge-secondary">{{ total_count }}</span>
+        </a>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <label for="category-filter">Filter by category:</label>
+        <select id="category-filter" onchange="window.location.href='{{ url_for('admin.jobs_list', filter=filter_type) }}&category=' + this.value" style="padding: 0.5rem; border-radius: 4px; border: 1px solid #ced4da;">
+            <option value="all" {% if category == 'all' %}selected{% endif %}>All Categories</option>
+            <option value="latest" {% if category == 'latest' %}selected{% endif %}>Latest Jobs</option>
+            <option value="result" {% if category == 'result' %}selected{% endif %}>Results</option>
+            <option value="admit_card" {% if category == 'admit_card' %}selected{% endif %}>Admit Cards</option>
+            <option value="answer_key" {% if category == 'answer_key' %}selected{% endif %}>Answer Keys</option>
+            <option value="syllabus" {% if category == 'syllabus' %}selected{% endif %}>Syllabus</option>
+            <option value="admission" {% if category == 'admission' %}selected{% endif %}>Admissions</option>
+        </select>
+    </div>
+    
+    {% if jobs %}
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Organization</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Updated</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td>
+                    <strong>{{ job.title }}</strong><br>
+                    <small style="color: #6c757d;">{{ job.slug }}</small>
+                </td>
+                <td><span class="badge badge-secondary">{{ job.category }}</span></td>
+                <td>{{ job.organization }}</td>
+                <td>
+                    {% if job.archived %}
+                        <span class="badge badge-secondary">Archived</span>
+                    {% elif job.published %}
+                        <span class="badge badge-success">Published</span>
+                    {% else %}
+                        <span class="badge badge-warning">Draft</span>
+                    {% endif %}
+                </td>
+                <td>{{ job.display_priority }}</td>
+                <td>{{ job.updated_at.strftime('%d %b %Y') if job.updated_at else 'N/A' }}</td>
+                <td>
+                    <a href="{{ url_for('admin.job_edit', job_id=job.id) }}" class="btn btn-secondary btn-small">Edit</a>
+                    
+                    {% if not job.archived %}
+                    <form method="POST" action="{{ url_for('admin.job_toggle_publish', job_id=job.id) }}" style="display: inline;">
+                        <button type="submit" class="btn {% if job.published %}btn-secondary{% else %}btn-success{% endif %} btn-small">
+                            {% if job.published %}Unpublish{% else %}Publish{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    {% if not job.archived %}
+                    <form method="POST" action="{{ url_for('admin.job_delete', job_id=job.id) }}" style="display: inline;" onsubmit="return confirm('Archive this job?');">
+                        <button type="submit" class="btn btn-danger btn-small">Archive</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 2rem; color: #6c757d;">No jobs found. <a href="{{ url_for('admin.job_new') }}">Create your first job</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

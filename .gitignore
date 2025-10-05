@@ -40,6 +40,13 @@ downloads/*
 # If you want to version sample HTML or fixtures, whitelist them explicitly:
 # !downloads/sample_*.html
 
+### Database Files ###
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
 ### Cache / Coverage ###
 .cache/
 .pytest_cache/

@@ -15,35 +15,13 @@
             const expanded = this.getAttribute('aria-expanded') === 'true';
             this.setAttribute('aria-expanded', !expanded);
             mainNav.classList.toggle('open');
-            document.body.classList.toggle('nav-open');
         });
 
-        // Close button functionality (using ::before pseudo-element click)
-        mainNav.addEventListener('click', function(event) {
-            const rect = this.getBoundingClientRect();
-            const closeButtonArea = {
-                left: rect.right - 48,
-                right: rect.right,
-                top: rect.top,
-                bottom: rect.top + 48
-            };
-            
-            if (event.clientX >= closeButtonArea.left && 
-                event.clientX <= closeButtonArea.right &&
-                event.clientY >= closeButtonArea.top && 
-                event.clientY <= closeButtonArea.bottom) {
-                navToggle.setAttribute('aria-expanded', 'false');
-                mainNav.classList.remove('open');
-                document.body.classList.remove('nav-open');
-            }
-        });
-
-        // Close nav when clicking outside
+        // Close nav when clicking outside (optional for inline menu)
         document.addEventListener('click', function(event) {
             if (!mainNav.contains(event.target) && !navToggle.contains(event.target)) {
                 navToggle.setAttribute('aria-expanded', 'false');
                 mainNav.classList.remove('open');
-                document.body.classList.remove('nav-open');
             }
         });
 
@@ -52,7 +30,6 @@
             if (event.key === 'Escape' && mainNav.classList.contains('open')) {
                 navToggle.setAttribute('aria-expanded', 'false');
                 mainNav.classList.remove('open');
-                document.body.classList.remove('nav-open');
                 navToggle.focus();
             }
         });

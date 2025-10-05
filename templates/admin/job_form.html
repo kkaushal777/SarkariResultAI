@@ -1,0 +1,181 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}{% if job %}Edit Job{% else %}New Job{% endif %}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <a href="{{ url_for('admin.jobs_list') }}" style="color: #6c757d; text-decoration: none;">← Back to Jobs List</a>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 1.5rem;">{% if job %}Edit Job{% else %}Create New Job{% endif %}</h2>
+    
+    <form method="POST">
+        <h3 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #004d99;">Basic Information</h3>
+        
+        <div class="form-group">
+            <label for="title">Job Title *</label>
+            <input type="text" id="title" name="title" required value="{{ job.title if job else (form_data.get('title') if form_data else '') }}">
+            <small>Example: UPSC EPFO Social Security Assistant Recruitment 2025</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="slug">Slug (URL-friendly ID) *</label>
+            <input type="text" id="slug" name="slug" required value="{{ job.slug if job else (form_data.get('slug') if form_data else '') }}" pattern="[a-z0-9-]+">
+            <small>Example: upsc-epfo-ssa (lowercase, numbers, hyphens only)</small>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" name="category" required>
+                    <option value="latest" {% if (job and job.category == 'latest') or (form_data and form_data.get('category') == 'latest') %}selected{% endif %}>Latest Jobs</option>
+                    <option value="result" {% if (job and job.category == 'result') or (form_data and form_data.get('category') == 'result') %}selected{% endif %}>Results</option>
+                    <option value="admit_card" {% if (job and job.category == 'admit_card') or (form_data and form_data.get('category') == 'admit_card') %}selected{% endif %}>Admit Cards</option>
+                    <option value="answer_key" {% if (job and job.category == 'answer_key') or (form_data and form_data.get('category') == 'answer_key') %}selected{% endif %}>Answer Keys</option>
+                    <option value="syllabus" {% if (job and job.category == 'syllabus') or (form_data and form_data.get('category') == 'syllabus') %}selected{% endif %}>Syllabus</option>
+                    <option value="admission" {% if (job and job.category == 'admission') or (form_data and form_data.get('category') == 'admission') %}selected{% endif %}>Admissions</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="status_badge">Status Badge</label>
+                <input type="text" id="status_badge" name="status_badge" value="{{ job.status_badge if job else (form_data.get('status_badge') if form_data else '') }}">
+                <small>Example: Apply Now, Out, Download Now</small>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="organization">Organization</label>
+                <input type="text" id="organization" name="organization" value="{{ job.organization if job else (form_data.get('organization') if form_data else '') }}">
+                <small>Example: UPSC, SSC, Railway</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="posted_date">Posted Date (Display)</label>
+                <input type="text" id="posted_date" name="posted_date" value="{{ job.posted_date if job else (form_data.get('posted_date') if form_data else '') }}">
+                <small>Example: 05 Oct 2025</small>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="posted_date_iso">Posted Date (ISO for sorting)</label>
+                <input type="date" id="posted_date_iso" name="posted_date_iso" value="{{ job.posted_date_iso if job else (form_data.get('posted_date_iso') if form_data else '') }}">
+                <small>YYYY-MM-DD format</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="display_priority">Display Priority</label>
+                <input type="number" id="display_priority" name="display_priority" value="{{ job.display_priority if job else (form_data.get('display_priority', 0) if form_data else '0') }}">
+                <small>Higher = shows first (0-100)</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="published">Status</label>
+                <div style="padding-top: 0.5rem;">
+                    <input type="checkbox" id="published" name="published" {% if (job and job.published) or (form_data and form_data.get('published')) %}checked{% endif %}>
+                    <label for="published" style="display: inline; font-weight: normal;">Published (visible to public)</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="description_html">Job Description (HTML)</label>
+            <textarea id="description_html" name="description_html" rows="6">{{ job.description_html if job else (form_data.get('description_html') if form_data else '') }}</textarea>
+            <small>You can use HTML tags like &lt;p&gt;, &lt;strong&gt;, &lt;ul&gt;, &lt;li&gt;</small>
+        </div>
+        
+        <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #004d99;">Additional Details (JSON Format)</h3>
+        
+        <details style="margin-bottom: 1rem; background: #f8f9fa; padding: 1rem; border-radius: 4px;">
+            <summary style="cursor: pointer; font-weight: 600; color: #0066cc;">📝 JSON Format Examples (Click to expand)</summary>
+            <div style="margin-top: 1rem; font-family: monospace; font-size: 0.85rem;">
+                <p><strong>important_dates_json:</strong></p>
+                <pre>[{"label": "Online Apply Start Date", "value": "05 Oct 2025"}, {"label": "Last Date", "value": "25 Oct 2025"}]</pre>
+                
+                <p style="margin-top: 0.5rem;"><strong>application_fees_json:</strong></p>
+                <pre>[{"category": "General/OBC", "amount": "₹ 750/-"}, {"category": "SC/ST", "amount": "₹ 0/-"}]</pre>
+                
+                <p style="margin-top: 0.5rem;"><strong>important_links_json:</strong></p>
+                <pre>[{"label": "Apply Online", "url": "https://...", "button_text": "Click Here"}]</pre>
+                
+                <p style="margin-top: 0.5rem;"><strong>how_to_steps_json:</strong></p>
+                <pre>["Visit the official website", "Click on Apply Online", "Fill the form", "Submit"]</pre>
+            </div>
+        </details>
+        
+        <div class="form-group">
+            <label for="important_dates_json">Important Dates (JSON)</label>
+            <textarea id="important_dates_json" name="important_dates_json" rows="4">{{ job.important_dates_json if job else (form_data.get('important_dates_json', '[]') if form_data else '[]') }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="application_fees_json">Application Fees (JSON)</label>
+            <textarea id="application_fees_json" name="application_fees_json" rows="3">{{ job.application_fees_json if job else (form_data.get('application_fees_json', '[]') if form_data else '[]') }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="age_limits_json">Age Limits (JSON)</label>
+            <textarea id="age_limits_json" name="age_limits_json" rows="2">{{ job.age_limits_json if job else (form_data.get('age_limits_json', '[]') if form_data else '[]') }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="payment_methods_json">Payment Methods (JSON array)</label>
+            <textarea id="payment_methods_json" name="payment_methods_json" rows="2">{{ job.payment_methods_json if job else (form_data.get('payment_methods_json', '[]') if form_data else '[]') }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="vacancies_json">Vacancies (JSON)</label>
+            <textarea id="vacancies_json" name="vacancies_json" rows="3">{{ job.vacancies_json if job else (form_data.get('vacancies_json', '[]') if form_data else '[]') }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="how_to_steps_json">How to Apply Steps (JSON array)</label>
+            <textarea id="how_to_steps_json" name="how_to_steps_json" rows="4">{{ job.how_to_steps_json if job else (form_data.get('how_to_steps_json', '[]') if form_data else '[]') }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="selection_process_json">Selection Process (JSON)</label>
+            <textarea id="selection_process_json" name="selection_process_json" rows="3">{{ job.selection_process_json if job else (form_data.get('selection_process_json', '[]') if form_data else '[]') }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="important_links_json">Important Links (JSON)</label>
+            <textarea id="important_links_json" name="important_links_json" rows="4">{{ job.important_links_json if job else (form_data.get('important_links_json', '[]') if form_data else '[]') }}</textarea>
+        </div>
+        
+        <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #004d99;">Optional Fields</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="total_posts">Total Posts</label>
+                <input type="text" id="total_posts" name="total_posts" value="{{ job.total_posts if job else (form_data.get('total_posts') if form_data else '') }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="position_name">Position Name</label>
+                <input type="text" id="position_name" name="position_name" value="{{ job.position_name if job else (form_data.get('position_name') if form_data else '') }}">
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label for="recruitment_year">Recruitment Year</label>
+                <input type="text" id="recruitment_year" name="recruitment_year" value="{{ job.recruitment_year if job else (form_data.get('recruitment_year') if form_data else '2025') }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="age_limit_date">Age Limit Calculation Date</label>
+                <input type="text" id="age_limit_date" name="age_limit_date" value="{{ job.age_limit_date if job else (form_data.get('age_limit_date') if form_data else '') }}">
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">{% if job %}Update Job{% else %}Create Job{% endif %}</button>
+            <a href="{{ url_for('admin.jobs_list') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
