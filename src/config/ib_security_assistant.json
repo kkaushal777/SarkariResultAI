@@ -1,0 +1,40 @@
+{
+  "name": "IB Security Assistant",
+  "marking_scheme": {
+    "correct": 1,
+    "incorrect": -0.25,
+    "not_answered": 0
+  },
+  "sections": [
+    "General Awareness",
+    "Quantitative Aptitude",
+    "Logical/Analytical Ability",
+    "English Language",
+    "General Studies"
+  ],
+  "keywords": [
+    "IB",
+    "Intelligence Bureau",
+    "Security Assistant",
+    "ACIO",
+    "MHA"
+  ],
+  "selectors": {
+    "question_blocks": [
+      "div.question",
+      "div.question-item",
+      "div.ques-container",
+      "table.ques-table"
+    ],
+    "options": [
+      "div.option-item",
+      "input[type=radio]",
+      "span.option-text"
+    ],
+    "sections": [
+      "div.section",
+      "h3.section-heading",
+      "div.subject-title"
+    ]
+  }
+}

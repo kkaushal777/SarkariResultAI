@@ -1,0 +1,38 @@
+{
+  "name": "SSC Selection Post Phase 13",
+  "marking_scheme": {
+    "correct": 2,
+    "incorrect": -0.5,
+    "not_answered": 0
+  },
+  "sections": [
+    "General Intelligence",
+    "English Language",
+    "Quantitative Aptitude",
+    "General Awareness"
+  ],
+  "keywords": [
+    "SSC",
+    "Staff Selection Commission",
+    "Selection Post",
+    "Phase 13"
+  ],
+  "selectors": {
+    "question_blocks": [
+      "div.question-wrapper",
+      "div.question",
+      "table.question-table",
+      "div.question-block"
+    ],
+    "options": [
+      "div.option",
+      "input[type=radio]",
+      "div.option-text"
+    ],
+    "sections": [
+      "div.section-title",
+      "h3.section",
+      "div.section-header"
+    ]
+  }
+}

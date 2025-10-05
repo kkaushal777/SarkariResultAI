@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Listings - Sarkari Naukari Result Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/job_posting.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+    <style>
+        .job-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background-color: var(--govt-blue);
+            color: white;
+            border-color: var(--govt-blue);
+        }
+        
+        .filter-btn:hover {
+            background-color: var(--govt-blue-light);
+        }
+        
+        .job-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .job-card {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            background-color: white;
+            transition: transform 0.2s;
+            position: relative;
+        }
+        
+        .job-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .job-card .job-title {
+            color: var(--govt-blue);
+            font-size: 18px;
+            margin: 0 0 10px 0;
+        }
+        
+        .job-card .job-title a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .job-card .job-title a:hover {
+            color: var(--govt-blue-dark);
+        }
+        
+        .job-meta-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .job-category {
+            background-color: var(--govt-blue-light);
+            color: var(--govt-blue-dark);
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .job-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--govt-orange);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .job-status.new {
+            background-color: #2ecc71;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 5px;
+        }
+        
+        .pagination-btn {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            background-color: white;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .pagination-btn.active {
+            background-color: var(--govt-blue);
+            color: white;
+            border-color: var(--govt-blue);
+        }
+        
+        .pagination-btn:hover:not(.active) {
+            background-color: #f5f5f5;
+        }
+        
+        .no-jobs {
+            padding: 30px;
+            text-align: center;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
+            <span class="hamburger" aria-hidden="true"></span>
+        </button>
+        <div class="logo">
+            <div class="logo-text" aria-label="Sarkari Naukari Result Checker">
+                <span lang="hi">सरकारी नौकरी रिजल्ट</span>
+                <span>SarkariResultAI.com</span>
+            </div>
+        </div>
+        <nav id="main-nav" role="navigation" aria-label="Main navigation">
+            <ul>
+                <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a></li>
+                <li><a href="{{ url_for('job_listings', category='latest') }}">Latest Job</a></li>
+                <li><a href="{{ url_for('job_listings', category='admit_card') }}">Admit Card</a></li>
+                <li><a href="{{ url_for('job_listings', category='result') }}">Result</a></li>
+                <li><a href="{{ url_for('job_listings', category='admission') }}">Admission</a></li>
+                <li><a href="{{ url_for('job_listings', category='syllabus') }}">Syllabus</a></li>
+                <li><a href="{{ url_for('job_listings', category='answer_key') }}">Answer Key</a></li>
+                <li><a href="{{ url_for('exam_tools') }}">Exam Tools</a></li>
+                <li class="more-dropdown">
+                    <a href="#" class="more-toggle">More <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ url_for('about') }}">About</a></li>
+                        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                        <li><a href="{{ url_for('job_listings') }}" {% if request.endpoint == 'job_listings' %}aria-current="page"{% endif %}>All Jobs</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+    <div class="container">
+        <div class="page-header">
+            <h1>
+                {% if selected_category == 'all' %}
+                    All Job Listings
+                {% elif selected_category == 'latest' %}
+                    Latest Jobs
+                {% elif selected_category == 'admit_card' %}
+                    Admit Cards
+                {% elif selected_category == 'result' %}
+                    Results
+                {% elif selected_category == 'admission' %}
+                    Admissions
+                {% elif selected_category == 'syllabus' %}
+                    Syllabus
+                {% elif selected_category == 'answer_key' %}
+                    Answer Keys
+                {% else %}
+                    {{ selected_category|capitalize }} Listings
+                {% endif %}
+            </h1>
+        </div>
+
+        <div class="content-layout">
+            <div class="main-content">
+                <!-- Job filters -->
+                <div class="job-filters">
+                    <a href="{{ url_for('job_listings') }}" class="filter-btn {% if selected_category == 'all' %}active{% endif %}">All</a>
+                    <a href="{{ url_for('job_listings', category='latest') }}" class="filter-btn {% if selected_category == 'latest' %}active{% endif %}">Latest Jobs</a>
+                    <a href="{{ url_for('job_listings', category='result') }}" class="filter-btn {% if selected_category == 'result' %}active{% endif %}">Results</a>
+                    <a href="{{ url_for('job_listings', category='admit_card') }}" class="filter-btn {% if selected_category == 'admit_card' %}active{% endif %}">Admit Cards</a>
+                    <a href="{{ url_for('job_listings', category='answer_key') }}" class="filter-btn {% if selected_category == 'answer_key' %}active{% endif %}">Answer Keys</a>
+                </div>
+
+                <!-- Job listings -->
+                <div class="job-list">
+                    {% if jobs %}
+                        {% for job in jobs %}
+                            <div class="job-card">
+                                <div class="job-status {% if loop.index == 1 %}new{% endif %}">{{ job.status }}</div>
+                                <h3 class="job-title"><a href="{{ url_for('job_details', job_id=job.id) }}">{{ job.title }}</a></h3>
+                                <p>{{ job.organization }} has released the notification for {{ job.title }}. Check details and apply online.</p>
+                                <div class="job-meta-row">
+                                    <span class="job-category">{{ job.category|capitalize }}</span>
+                                    <span class="job-date"><i class="far fa-calendar-alt"></i> {{ job.date }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-jobs">
+                            <i class="fas fa-info-circle" style="font-size: 24px; color: var(--govt-blue); margin-bottom: 10px;"></i>
+                            <p>No jobs found in this category. Please check back later or try a different category.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <a href="#" class="pagination-btn active">1</a>
+                    <a href="#" class="pagination-btn">2</a>
+                    <a href="#" class="pagination-btn">3</a>
+                    <a href="#" class="pagination-btn">4</a>
+                    <a href="#" class="pagination-btn">5</a>
+                    <a href="#" class="pagination-btn"><i class="fas fa-angle-right"></i></a>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <!-- Important notice -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-bullhorn"></i> Important Notice</h3>
+                    <div style="padding: 15px;">
+                        <div style="background-color: #fcf8e3; border-left: 4px solid #faebcc; padding: 10px; margin-bottom: 10px;">
+                            <p style="margin: 0; font-size: 14px;">
+                                <span style="color: #8a6d3b; font-weight: 500;">03-10-2025:</span> 
+                                AIIMS NORCET 9th Phase Stage-II Result Declared
+                            </p>
+                        </div>
+                        <div style="background-color: #fcf8e3; border-left: 4px solid #faebcc; padding: 10px; margin-bottom: 10px;">
+                            <p style="margin: 0; font-size: 14px;">
+                                <span style="color: #8a6d3b; font-weight: 500;">02-10-2025:</span>
+                                Railway BLW Apprentice Application Started
+                            </p>
+                        </div>
+                        <div style="background-color: #fcf8e3; border-left: 4px solid #faebcc; padding: 10px;">
+                            <p style="margin: 0; font-size: 14px;">
+                                <span style="color: #8a6d3b; font-weight: 500;">01-10-2025:</span>
+                                SSC CGL Tier II Admit Card Available
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Categories -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-list"></i> Categories</h3>
+                    <ul>
+                        {% for category in categories %}
+                            <li>
+                                <a href="{{ category.url }}">{{ category.name }}</a> 
+                                <span class="post-count">({{ category.count }})</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <!-- Join our channels -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-bell"></i> Get Job Updates</h3>
+                    <div style="padding: 15px; text-align: center;">
+                        <p>Join our channels to get latest job updates directly on your phone</p>
+                        <a href="#" class="app-link telegram" style="margin-bottom: 10px; justify-content: center;">
+                            <i class="fab fa-telegram"></i> Join Telegram Channel
+                        </a>
+                        <a href="#" class="app-link whatsapp" style="justify-content: center;">
+                            <i class="fab fa-whatsapp"></i> Join WhatsApp Group
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Government Seal before Footer -->
+    <div class="govt-seal" style="text-align: center; margin: 3rem 0 1rem; padding: 1rem;">
+        <img src="https://www.india.gov.in/sites/upload_files/npi/files/spotlight/emblem-dark.png" alt="Government of India Emblem" style="height: 80px; width: auto;">
+        <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #555;">This is an official service portal for job updates and result analysis</p>
+    </div>
+    
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>सरकारी नौकरी रिजल्ट</h3>
+                <p>A free tool to help government job aspirants find and analyze job opportunities</p>
+                <div style="margin-top: 1rem;">
+                    <img src="https://www.india.gov.in/sites/all/themes/indianportal/logo.png" alt="Digital India Logo" style="height: 50px; width: auto; margin-right: 1rem;">
+                    <img src="https://cdn.s3waas.gov.in/master/uploads/2018/03/2018031624.png" alt="Satyamev Jayate" style="height: 50px; width: auto;">
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Important Links</h3>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('job_listings') }}">Latest Jobs</a></li>
+                    <li><a href="{{ url_for('about') }}">About Us</a></li>
+                    <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+                    <li><a href="#">Terms & Conditions</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Disclaimer</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Helpdesk</h3>
+                <p><i class="fas fa-phone"></i> Toll Free: 1800-XXX-XXXX</p>
+                <p><i class="fas fa-envelope"></i> support@sarkarinaukarihelp.in</p>
+                <p><i class="fas fa-clock"></i> 10:00 AM to 6:00 PM (Mon-Fri)</p>
+                <div class="social-icons" style="margin-top: 1rem;">
+                    <a href="#" style="background-color: #3b5998;"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" style="background-color: #1da1f2;"><i class="fab fa-twitter"></i></a>
+                    <a href="#" style="background-color: #c32aa3;"><i class="fab fa-instagram"></i></a>
+                    <a href="#" style="background-color: #0088cc;"><i class="fab fa-telegram"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom" style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: 1rem; padding-top: 1rem;">
+            <p>&copy; {{ now.year }} सरकारी नौकरी रिजल्ट. All rights reserved. | Last Updated: {{ now.strftime('%d-%m-%Y') }}</p>
+            <p style="font-size: 0.8rem; margin-top: 0.5rem;">This site is best viewed in Google Chrome 80+, Firefox 75+, Safari 13+, Edge 81+</p>
+        </div>
+    </footer>
+    </main>
+
+    <div class="mobile-action-bar" role="navigation" aria-label="Quick actions">
+        <a href="{{ url_for('index') }}" class="action-btn" aria-label="Home">
+            <i class="fas fa-home" aria-hidden="true"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('job_listings') }}" class="action-btn" aria-label="Job Listings">
+            <i class="fas fa-briefcase" aria-hidden="true"></i>
+            <span>Jobs</span>
+        </a>
+        <a href="#main-content" class="action-btn" aria-label="Scroll to top">
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+            <span>Top</span>
+        </a>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+</body>
+</html>

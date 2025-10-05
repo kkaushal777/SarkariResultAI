@@ -1,0 +1,98 @@
+###############################################
+# Project .gitignore for SarkariResultAI Portal #
+###############################################
+
+### Core Python / Bytecode ###
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.Python
+
+### Build & Packaging ###
+build/
+develop-eggs/
+dist/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+### Virtual Environments ###
+venv/
+ENV/
+env/
+.venv/
+
+### Logs & Runtime Artifacts ###
+app.log
+logs/
+*.log
+
+### Downloads (keep folder, ignore content) ###
+downloads/*
+!downloads/.gitkeep
+# If you want to version sample HTML or fixtures, whitelist them explicitly:
+# !downloads/sample_*.html
+
+### Cache / Coverage ###
+.cache/
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage/
+
+### Flask / Instance Config ###
+instance/
+.webassets-cache
+
+### Editor / IDE ###
+.idea/
+.vscode/
+*.swp
+*.swo
+*.code-workspace
+
+### Notebooks ###
+.ipynb_checkpoints
+
+### OS Files ###
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+### Node / Frontend (future) ###
+node_modules/
+*.tsbuildinfo
+
+### Security / Env ###
+*.env
+.env.*.local
+secret_*
+
+### Temporary / Backup ###
+*.tmp
+*.bak
+~$*
+
+### Profiling ###
+*.prof
+prof/
+
+### Generated static build (future) ###
+static/build/
+
+### Lighthouse / Reports ###
+lhci_reports/
+
+### End of file ###

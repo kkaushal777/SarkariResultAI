@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+    <title>Exam Results Analysis - Sarkari Naukari Result Checker</title>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
+            <span class="hamburger" aria-hidden="true"></span>
+        </button>
+        <div class="logo">
+            <div class="logo-text" aria-label="Sarkari Naukari Result Checker">
+                <span lang="hi">सरकारी नौकरी रिजल्ट</span>
+                <span>SarkariResultAI.com</span>
+            </div>
+        </div>
+        <nav id="main-nav" role="navigation" aria-label="Main navigation">
+            <ul>
+                <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a></li>
+                <li><a href="{{ url_for('job_listings', category='latest') }}">Latest Job</a></li>
+                <li><a href="{{ url_for('job_listings', category='admit_card') }}">Admit Card</a></li>
+                <li><a href="{{ url_for('job_listings', category='result') }}">Result</a></li>
+                <li><a href="{{ url_for('job_listings', category='admission') }}">Admission</a></li>
+                <li><a href="{{ url_for('job_listings', category='syllabus') }}">Syllabus</a></li>
+                <li><a href="{{ url_for('job_listings', category='answer_key') }}">Answer Key</a></li>
+                <li><a href="{{ url_for('exam_tools') }}">Exam Tools</a></li>
+                <li class="more-dropdown">
+                    <a href="#" class="more-toggle">More <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ url_for('about') }}">About</a></li>
+                        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                        <li><a href="{{ url_for('job_listings') }}">All Jobs</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <div class="container results-page">
+        <div class="card">
+            <h2><i class="fas fa-poll"></i> Your Exam Results Analysis</h2>
+            
+            <div class="results-content">
+                <!-- Certificate-like header -->
+                <div style="text-align: center; margin-bottom: 2rem; padding: 1.5rem; border: 2px solid var(--govt-blue); position: relative; background-color: #f9f9f9;">
+                    <div style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background-color: white; padding: 0 1rem;">
+                        <span style="color: var(--govt-blue-dark); font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Result Analysis</span>
+                    </div>
+                    <h3 style="font-size: 1.4rem; color: var(--govt-blue-dark); margin-bottom: 0.5rem;">Performance Certificate</h3>
+                    <p style="color: var(--gray-700); margin-bottom: 0.25rem;">Exam Date: {{ now.strftime('%d %b %Y') }}</p>
+                    <p style="color: var(--gray-700); margin-bottom: 0;">Analysis Reference ID: {{ json_filename.split('.')[0] }}</p>
+                </div>
+
+                <div class="results-summary">
+                    <div class="summary-card total">
+                        <div class="summary-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h3>Total Questions</h3>
+                            <div class="summary-value">{{ total_questions }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card correct">
+                        <div class="summary-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h3>Correct</h3>
+                            <div class="summary-value">{{ correct_count }}</div>
+                            <div class="summary-percent">{{ "%.1f"|format(correct_count / total_questions * 100) }}%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card incorrect">
+                        <div class="summary-icon">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h3>Incorrect</h3>
+                            <div class="summary-value">{{ incorrect_count }}</div>
+                            <div class="summary-percent">{{ "%.1f"|format(incorrect_count / total_questions * 100) }}%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card not-answered">
+                        <div class="summary-icon">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h3>Not Answered</h3>
+                            <div class="summary-value">{{ not_answered_count }}</div>
+                            <div class="summary-percent">{{ "%.1f"|format(not_answered_count / total_questions * 100) }}%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card total-score">
+                        <div class="summary-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h3>Total Score</h3>
+                            <div class="summary-value">{{ "%.2f"|format(total_score) }}</div>
+                            <div class="summary-info">
+                                <small>Correct: +1, Wrong: -1/3, Unanswered: 0</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            <div style="background-color: white; padding: 1.5rem; border: 1px solid var(--gray-300); border-radius: 4px; margin: 2rem 0; position: relative;">
+                <h3 style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background-color: white; padding: 0 15px; font-size: 1.1rem; color: var(--govt-blue-dark);">
+                    <i class="fas fa-chart-pie"></i> Performance Analytics
+                </h3>
+                <div class="chart-container" style="height: 350px; margin: 1.5rem 0 1rem;">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+                
+                <!-- Performance insights box -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1.5rem; border-top: 1px dashed var(--gray-300); padding-top: 1.5rem;">
+                    <div style="background-color: var(--govt-blue-light); padding: 1rem; border-radius: 4px; border-left: 4px solid var(--govt-blue);">
+                        <h4 style="font-size: 1rem; color: var(--govt-blue-dark); margin-bottom: 0.5rem;">Overall Performance</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">
+                            You answered <strong>{{ "%.1f"|format(correct_count / total_questions * 100) }}%</strong> questions correctly. 
+                            {% if (correct_count / total_questions * 100) >= 70 %}
+                                This is an excellent performance!
+                            {% elif (correct_count / total_questions * 100) >= 50 %}
+                                This is a good performance with room for improvement.
+                            {% else %}
+                                Focus on improving your score with more practice.
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div style="background-color: var(--important-notice-bg); padding: 1rem; border-radius: 4px; border-left: 4px solid var(--primary-color);">
+                        <h4 style="font-size: 1rem; color: var(--primary-dark); margin-bottom: 0.5rem;">Study Recommendation</h4>
+                        <p style="margin: 0; font-size: 0.9rem;">
+                            {% if incorrect_count > 0 %}
+                                Focus on reviewing the {{ incorrect_count }} incorrect questions to improve your understanding.
+                            {% else %}
+                                Excellent work! Continue practicing to maintain your performance.
+                            {% endif %}
+                            {% if not_answered_count > 0 %}
+                                Also work on time management to address the {{ not_answered_count }} unanswered questions.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="download-options" style="background-color: var(--govt-blue-light); padding: 1.5rem; border-radius: 4px; text-align: center; border: 1px solid var(--govt-blue); position: relative;">
+                <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background-color: white; padding: 0 15px; border: 1px solid var(--govt-blue); border-radius: 20px;">
+                    <h3 style="margin: 0; padding: 5px 10px; font-size: 1rem; color: var(--govt-blue-dark);"><i class="fas fa-download"></i> Download Options</h3>
+                </div>
+                <div class="download-buttons" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin: 1.5rem 0 1rem;">
+                    <a href="{{ url_for('download_file', filetype='json', filename=json_filename) }}" class="btn btn-primary btn-large" style="display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-file-code" style="margin-right: 8px;"></i> Download JSON
+                    </a>
+                    <a href="{{ url_for('download_file', filetype='csv', filename=json_filename.replace('.json', '.csv')) }}" class="btn btn-accent btn-large" style="display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-file-csv" style="margin-right: 8px;"></i> Download CSV
+                    </a>
+                    <a href="#" onclick="window.print(); return false;" class="btn btn-secondary btn-large" style="display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-print" style="margin-right: 8px;"></i> Print Results
+                    </a>
+                </div>
+                <p class="download-info" style="margin-bottom: 0;">Download your complete exam analysis for offline reference or further study</p>
+            </div>
+            
+            <div style="background-color: #f8f8f8; padding: 1rem; border-radius: 4px; margin: 2rem 0; border-left: 4px solid var(--govt-blue);">
+                <h3 style="font-size: 1.2rem; color: var(--govt-blue-dark); margin-bottom: 0.75rem;">
+                    <i class="fas fa-filter"></i> Filter and Search Questions
+                </h3>
+                
+                <div class="results-filter" style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="search-box" style="flex: 1; min-width: 250px; position: relative;">
+                        <input type="text" id="questionSearch" placeholder="Search questions..." class="form-control" style="padding-left: 2.5rem;">
+                        <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%);"></i>
+                    </div>
+                    <div class="filter-options" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <button class="filter-btn active" data-filter="all" style="min-width: 80px;">All</button>
+                        <button class="filter-btn" data-filter="correct" style="min-width: 80px;">Correct</button>
+                        <button class="filter-btn" data-filter="incorrect" style="min-width: 80px;">Incorrect</button>
+                        <button class="filter-btn" data-filter="not_answered" style="min-width: 110px;">Not Answered</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Government-style note box -->
+            <div style="background-color: #fffaeb; border: 1px dashed #ffeeba; border-radius: 4px; padding: 0.75rem 1rem; margin-bottom: 1.5rem;">
+                <p style="margin: 0; display: flex; align-items: center; font-size: 0.9rem;">
+                    <i class="fas fa-info-circle" style="color: var(--primary-color); margin-right: 0.75rem; font-size: 1.2rem;"></i>
+                    <span>The table below shows your question-wise performance analysis. Use the filters above to focus on specific categories.</span>
+                </p>
+            </div>
+
+            <div class="results-table-container" style="border: 1px solid var(--gray-300); border-radius: 4px; box-shadow: var(--shadow-sm);">
+                <table class="results-table" style="border-collapse: collapse; width: 100%;">
+                    <thead>
+                        <tr style="background-color: var(--govt-blue); color: white;">
+                            <th style="padding: 0.75rem 1rem; text-align: center; font-weight: 600;">Q.No</th>
+                            <th style="padding: 0.75rem 1rem; text-align: left; font-weight: 600;">Question</th>
+                            <th style="padding: 0.75rem 1rem; text-align: center; font-weight: 600;">Your Answer</th>
+                            <th style="padding: 0.75rem 1rem; text-align: center; font-weight: 600;">Correct Answer</th>
+                            <th style="padding: 0.75rem 1rem; text-align: center; font-weight: 600;">Status</th>
+                            <th style="padding: 0.75rem 1rem; text-align: center; font-weight: 600;">Marks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr class="result-row question-item {{ result.status }}" data-status="{{ result.status }}" 
+                            data-question-id="q{{ result.q_num }}" id="question-{{ result.q_num }}"
+                            data-subject="{{ result.subject if result.subject else 'General' }}"
+                            data-type="{{ result.type if result.type else 'mcq' }}"
+                            data-difficulty="{{ result.difficulty if result.difficulty else 'medium' }}"
+                            data-marks="{{ result.marks if result.marks else '1' }}"
+                            style="border-bottom: 1px solid var(--gray-200);">
+                            <td style="padding: 0.75rem 1rem; text-align: center; font-weight: 600; width: 60px;">{{ result.q_num }}</td>
+                            <td class="question-text" style="padding: 0.75rem 1rem; text-align: left;">{{ result.question }}</td>
+                            <td class="chosen-option" style="padding: 0.75rem 1rem; text-align: center; width: 100px;">
+                                {% if result.chosen_option and result.chosen_option != "--" %}
+                                    <span class="option-badge">{{ result.chosen_option }}</span>
+                                {% else %}
+                                    <span class="option-badge not-answered">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="correct-answer" style="padding: 0.75rem 1rem; text-align: center; width: 110px;">
+                                <span class="option-badge correct">{{ result.correct_answer }}</span>
+                            </td>
+                            <td class="status" style="padding: 0.75rem 1rem; text-align: center; width: 110px;">
+                                {% if result.status == "correct" %}
+                                    <span class="status-badge correct"><i class="fas fa-check"></i> Correct</span>
+                                {% elif result.status == "incorrect" %}
+                                    <span class="status-badge incorrect"><i class="fas fa-times"></i> Incorrect</span>
+                                {% else %}
+                                    <span class="status-badge not-answered"><i class="fas fa-minus"></i> Not Answered</span>
+                                {% endif %}
+                            </td>
+                            <td class="marks question-actions" style="padding: 0.75rem 1rem; text-align: center; width: 80px;">
+                                {% if result.status == "correct" %}
+                                    <span class="marks-badge correct">+1</span>
+                                {% elif result.status == "incorrect" %}
+                                    <span class="marks-badge incorrect">-0.33</span>
+                                {% else %}
+                                    <span class="marks-badge not-answered">0</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="action-buttons" style="margin-top: 2rem; text-align: center; display: flex; justify-content: center; gap: 1rem;">
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="btn btn-secondary">
+                    <i class="fas fa-arrow-up"></i> Back to Top
+                </a>
+            </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="footer-logos">
+            <img src="https://www.india.gov.in/sites/upload_files/npi/files/spotlights/NIC-Spotlight.png" 
+                 alt="NIC Logo" onerror="this.style.display='none'">
+            <img src="https://www.india.gov.in/sites/upload_files/npi/files/footer_meity.png" 
+                 alt="MeitY Logo" onerror="this.style.display='none'">
+            <img src="https://www.india.gov.in/sites/upload_files/npi/files/spotlights/data-gov-in.png" 
+                 alt="Data Gov Logo" onerror="this.style.display='none'">
+        </div>
+        
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Sarkari Naukari Result Checker</h3>
+                <p>A free tool to help government job aspirants analyze their exam performance and improve their preparation strategy.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About</a></li>
+                    <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Use</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Connect With Us</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-telegram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+                <p style="margin-top: 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-envelope"></i> Email: support@sarkarinaukarihelp.in<br>
+                    <i class="fas fa-phone-alt"></i> Helpline: +91-XXXXX-XXXXX
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; {{ now.year }} Sarkari Naukari Result Checker. All Rights Reserved | This is not an official Government website</p>
+        </div>
+    </footer>
+    </main>
+
+    <div class="mobile-action-bar" role="navigation" aria-label="Quick actions">
+        <a href="{{ url_for('index') }}" class="action-btn" aria-label="Home">
+            <i class="fas fa-home" aria-hidden="true"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('job_listings') }}" class="action-btn" aria-label="Job Listings">
+            <i class="fas fa-briefcase" aria-hidden="true"></i>
+            <span>Jobs</span>
+        </a>
+        <a href="#main-content" class="action-btn" aria-label="Scroll to top">
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+            <span>Top</span>
+        </a>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sarkari-features.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/exam-result-advanced.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+</body>
+</html>

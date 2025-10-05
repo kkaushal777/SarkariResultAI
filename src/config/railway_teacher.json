@@ -1,0 +1,47 @@
+{
+  "name": "RRB Railway Teacher",
+  "marking_scheme": {
+    "correct": 1,
+    "incorrect": -0.33,
+    "not_answered": 0
+  },
+  "sections": [
+    "General Knowledge",
+    "Pedagogy",
+    "Subject Knowledge"
+  ],
+  "categories": [
+    "PRT",
+    "TGT",
+    "PGT"
+  ],
+  "keywords": [
+    "RRB",
+    "Railway",
+    "Teacher",
+    "PRT",
+    "TGT",
+    "PGT",
+    "Trained Graduate Teacher",
+    "Post Graduate Teacher",
+    "Primary Teacher"
+  ],
+  "selectors": {
+    "question_blocks": [
+      "div.question-pnl",
+      "div.question",
+      "div.quesSec",
+      "li.question",
+      "div.assessmentQuestion"
+    ],
+    "options": [
+      "td.rightAns",
+      "td.wrngAns"
+    ],
+    "sections": [
+      "div.section",
+      "div.section-title",
+      "h3.section"
+    ]
+  }
+}

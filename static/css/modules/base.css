@@ -1,0 +1,105 @@
+/* Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-family-base);
+    background-color: var(--gray-100);
+    color: var(--gray-800);
+    line-height: var(--line-height-normal);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Animations */
+@keyframes gentle-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+}
+
+/* Loading overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--emblem-overlay);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: var(--z-overlay);
+    color: white;
+}
+
+.loading-spinner {
+    width: 80px;
+    height: 80px;
+    margin-bottom: var(--space-5);
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top: 4px solid var(--brand-primary);
+    animation: rotate 1s linear infinite;
+}
+
+.loading-overlay p {
+    font-size: var(--font-size-md);
+    text-align: center;
+    max-width: 80%;
+    animation: pulse 1.5s infinite;
+}
+
+.loading-overlay .emblem {
+    width: 60px;
+    height: 60px;
+    margin-bottom: var(--space-4);
+    opacity: 0.8;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--gray-800);
+    margin-bottom: var(--space-4);
+    font-weight: 600;
+    font-family: var(--font-family-display);
+}
+
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+
+p {
+    margin-bottom: var(--space-4);
+    font-size: var(--font-size-md);
+}
+
+a {
+    color: var(--brand-primary);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    color: var(--brand-primary-dark);
+    text-decoration: underline;
+}

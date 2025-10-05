@@ -1,0 +1,445 @@
+/* Job Posting Specific CSS */
+
+/* Job Navigation Menu
+.job-navigation {
+    background-color: var(--govt-blue);
+    color: white;
+    margin-bottom: 20px;
+} */
+
+.job-nav-menu {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+}
+
+.job-nav-menu li {
+    position: relative;
+}
+
+.job-nav-menu li a {
+    display: block;
+    padding: 12px 20px;
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.job-nav-menu li a:hover {
+    background-color: var(--govt-blue-dark);
+}
+
+/* Dropdown for More menu */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: white;
+    min-width: 200px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+}
+
+.dropdown-content a {
+    color: var(--govt-blue) !important;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1;
+    color: var(--govt-blue-dark) !important;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* Job Posting Header */
+.job-posting-header {
+    border-bottom: 3px solid var(--govt-orange);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+}
+
+.job-posting-header h1 {
+    color: var(--govt-blue-dark);
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.job-meta {
+    display: flex;
+    justify-content: space-between;
+    color: #777;
+    font-size: 14px;
+}
+
+/* Job Content Layout */
+.job-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 75%;
+    float: left;
+}
+
+.sidebar {
+    width: 23%;
+    float: right;
+}
+
+/* App download section */
+.app-download-section {
+    background-color: #f5f5f5;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.app-download-section h3 {
+    margin-top: 0;
+    color: var(--govt-blue-dark);
+}
+
+.app-links {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.app-link {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 15px;
+    border-radius: 5px;
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.app-link.whatsapp {
+    background-color: #25D366;
+}
+
+.app-link.telegram {
+    background-color: #0088cc;
+}
+
+/* Job Details Box */
+.job-details-box {
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 5px;
+    background-color: #fff;
+}
+
+.job-details-box h2 {
+    color: var(--govt-blue);
+    font-size: 22px;
+    margin-top: 0;
+    border-bottom: 2px solid var(--govt-orange);
+    padding-bottom: 10px;
+}
+
+.job-details-box h3 {
+    color: #333;
+    font-size: 18px;
+    margin: 15px 0 5px;
+}
+
+.website-url {
+    font-weight: bold;
+    color: var(--govt-orange);
+    margin-bottom: 20px;
+}
+
+/* Detail sections */
+.detail-section {
+    margin-bottom: 25px;
+    border-bottom: 1px dashed #ddd;
+    padding-bottom: 15px;
+}
+
+.detail-section h4 {
+    background-color: var(--govt-blue-light);
+    padding: 10px;
+    margin: 0 0 15px 0;
+    color: var(--govt-blue-dark);
+    font-size: 16px;
+    border-left: 4px solid var(--govt-blue);
+}
+
+.detail-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.detail-section li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+/* Important dates */
+.important-dates .date-label {
+    font-weight: 500;
+}
+
+.date-value {
+    color: #333;
+}
+
+/* Fee details */
+.fee-details .fee-category {
+    font-weight: 500;
+}
+
+.fee-amount {
+    color: #e63946;
+    font-weight: 500;
+}
+
+/* Payment methods */
+.payment-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.payment-methods li {
+    background-color: #f9f9f9;
+    padding: 5px 10px;
+    border-radius: 3px;
+    text-align: center;
+}
+
+/* Age limits */
+.age-limits .limit-label {
+    font-weight: 500;
+}
+
+.verification-note, .age-relaxation-note {
+    font-style: italic;
+    font-size: 13px;
+    color: #666;
+    margin-top: 10px;
+}
+
+/* Vacancy table */
+.vacancy-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+
+.vacancy-table th, .vacancy-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+.vacancy-table th {
+    background-color: var(--govt-blue-light);
+    color: var(--govt-blue-dark);
+}
+
+.vacancy-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* How to steps */
+.how-to-steps {
+    padding-left: 20px;
+    margin: 15px 0;
+}
+
+.how-to-steps li {
+    margin-bottom: 10px;
+}
+
+/* Selection process */
+.selection-process li {
+    margin-bottom: 10px;
+}
+
+/* Social media section */
+.social-media-section {
+    margin: 20px 0;
+    background-color: #f9f9f9;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+.social-media-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.social-media-table td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.follow-btn {
+    display: inline-block;
+    background-color: var(--govt-blue);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 3px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.follow-btn:hover {
+    background-color: var(--govt-blue-dark);
+}
+
+/* Important links table */
+.important-links-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+
+.important-links-table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.link-btn {
+    display: inline-block;
+    background-color: var(--govt-orange);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 3px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.link-btn:hover {
+    background-color: #e67e22;
+}
+
+/* Sidebar styling */
+.sidebar-section {
+    margin-bottom: 30px;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.sidebar-section h3 {
+    background-color: var(--govt-blue);
+    color: white;
+    padding: 10px 15px;
+    margin: 0;
+    font-size: 16px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+}
+
+.sidebar-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-section li {
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.sidebar-section li:last-child {
+    border-bottom: none;
+}
+
+.sidebar-section a {
+    color: #333;
+    text-decoration: none;
+}
+
+.sidebar-section a:hover {
+    color: var(--govt-blue);
+}
+
+.post-date, .post-count {
+    font-size: 12px;
+    color: #777;
+    margin-left: 5px;
+}
+
+/* Utility classes */
+.app-download-reminder {
+    background-color: #f5f5f5;
+    padding: 10px;
+    text-align: center;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+
+.related-job-section {
+    background-color: #f9f9f9;
+    padding: 15px;
+    margin: 15px 0;
+    border-left: 4px solid var(--govt-orange);
+}
+
+.related-job-section a {
+    color: var(--govt-blue);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.related-job-section a:hover {
+    text-decoration: underline;
+}
+
+/* Job description formatting */
+.job-description {
+    line-height: 1.6;
+    color: #333;
+}
+
+.job-description p {
+    margin-bottom: 15px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .job-content, .sidebar {
+        width: 100%;
+        float: none;
+    }
+    
+    .job-nav-menu {
+        flex-direction: column;
+    }
+    
+    .dropdown-content {
+        position: static;
+        box-shadow: none;
+        padding-left: 20px;
+    }
+    
+    .payment-methods {
+        grid-template-columns: 1fr;
+    }
+    
+    .app-links {
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,104 @@
+:root {
+    /* Brand palette */
+    --brand-primary: #ff6633;
+    --brand-primary-dark: #cc3300;
+    --brand-primary-light: #ffe6dd;
+    --brand-secondary: #13a89e;
+    --brand-accent: #f6c142;
+
+    /* Government blues */
+    --govt-blue-900: #002952;
+    --govt-blue-800: #003366;
+    --govt-blue-700: #004d99;
+    --govt-blue-600: #1a5fb4;
+    --govt-blue-200: #cfe2ff;
+    --govt-blue-100: #e6f0ff;
+
+    /* Greyscale */
+    --gray-100: #f8f9fa;
+    --gray-200: #e9ecef;
+    --gray-300: #dee2e6;
+    --gray-400: #ced4da;
+    --gray-500: #adb5bd;
+    --gray-600: #6c757d;
+    --gray-700: #495057;
+    --gray-800: #343a40;
+    --gray-900: #212529;
+
+    /* Feedback */
+    --success-500: #34a853;
+    --danger-500: #ea4335;
+    --warning-500: #fbbc05;
+    --info-500: #1a73e8;
+
+    /* Legacy aliases (v0 -> v1 bridge) */
+    --primary-color: var(--brand-primary);
+    --primary-dark: var(--brand-primary-dark);
+    --primary-light: var(--brand-primary-light);
+    --secondary-color: var(--brand-secondary);
+    --accent-color: var(--brand-accent);
+    --error-color: var(--danger-500);
+    --warning-color: var(--warning-500);
+    --govt-blue: var(--govt-blue-700);
+    --govt-blue-dark: var(--govt-blue-800);
+    --govt-blue-light: var(--govt-blue-100);
+    --important-notice-bg: var(--notice-bg);
+    --important-notice-border: var(--notice-border);
+
+    /* Typography scale */
+    --font-family-base: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-family-display: 'Mukta', 'Segoe UI', system-ui, sans-serif;
+    --font-size-xs: clamp(0.75rem, 2vw, 0.8rem);
+    --font-size-sm: clamp(0.875rem, 2.6vw, 0.95rem);
+    --font-size-md: clamp(1rem, 3vw, 1.05rem);
+    --font-size-lg: clamp(1.125rem, 3.4vw, 1.25rem);
+    --font-size-xl: clamp(1.5rem, 4.5vw, 1.8rem);
+    --font-size-2xl: clamp(1.875rem, 5.5vw, 2.2rem);
+    --font-size-3xl: clamp(2.5rem, 8vw, 3rem);
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.6;
+    --line-height-relaxed: 1.8;
+
+    /* Spacing scale (4px base) */
+    --space-0: 0;
+    --space-1: 0.1rem; /* 4px */
+    --space-2: 0.2rem;  /* 8px */
+    --space-3: 0.2rem; /* 12px */
+    --space-4: 0.25rem; /* 4px */
+    --space-5: 0.5rem;  /* 24px */
+    --space-6: 0.75rem;    /* 32px */
+    --space-7: 1rem;  /* 40px */
+    --space-8: 2rem;    /* 48px */
+
+    /* Radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+
+    /* Shadows */
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+
+    /* Breakpoints */
+    --bp-xs: 360px;
+    --bp-sm: 576px;
+    --bp-md: 768px;
+    --bp-lg: 992px;
+    --bp-xl: 1200px;
+
+    /* Elevation (z-index) */
+    --z-base: 1;
+    --z-dropdown: 1000;
+    --z-sticky: 1020;
+    --z-modal: 1050;
+    --z-overlay: 1100;
+
+    /* Utility palette */
+    --notice-bg: #fffaeb;
+    --notice-border: #ffeeba;
+    --emblem-overlay: rgba(0, 0, 0, 0.7);
+    --hero-overlay: rgba(0, 77, 153, 0.85);
+}

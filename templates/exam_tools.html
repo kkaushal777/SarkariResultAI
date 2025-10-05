@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Result Extractor - सरकारी नौकरी रिजल्ट</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
+            <span class="hamburger" aria-hidden="true"></span>
+        </button>
+        <div class="logo">
+            <div class="logo-text" aria-label="Sarkari Naukari Result Checker">
+                <span lang="hi">सरकारी नौकरी रिजल्ट</span>
+                <span>SarkariResultAI.com</span>
+            </div>
+        </div>
+        <nav id="main-nav" role="navigation" aria-label="Main navigation">
+            <ul>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li><a href="{{ url_for('job_listings', category='latest') }}">Latest Job</a></li>
+                <li><a href="{{ url_for('job_listings', category='admit_card') }}">Admit Card</a></li>
+                <li><a href="{{ url_for('job_listings', category='result') }}">Result</a></li>
+                <li><a href="{{ url_for('job_listings', category='admission') }}">Admission</a></li>
+                <li><a href="{{ url_for('job_listings', category='syllabus') }}">Syllabus</a></li>
+                <li><a href="{{ url_for('job_listings', category='answer_key') }}">Answer Key</a></li>
+                <li><a href="{{ url_for('exam_tools') }}" aria-current="page">Exam Tools</a></li>
+                <li class="more-dropdown">
+                    <a href="#" class="more-toggle">More <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ url_for('about') }}">About</a></li>
+                        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                        <li><a href="{{ url_for('job_listings') }}">All Jobs</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <div class="container">
+            <!-- Page Header -->
+            <div style="text-align: center; padding: 2rem 0 1rem;">
+                <h1 style="color: var(--govt-blue-dark); font-size: 2rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-tools"></i> Exam Result Extraction Tools
+                </h1>
+                <p style="color: var(--gray-700); font-size: 1.1rem;">
+                    Analyze your government exam responses and get detailed feedback instantly
+                </p>
+            </div>
+
+            <!-- Extract Form Card -->
+            <div class="card">
+                <h2><i class="fas fa-search"></i> Extract Exam Results</h2>
+                <div class="card-content">
+                    <!-- Exam selection section -->
+                    <fieldset class="form-group exam-selector" style="background-color: var(--govt-blue-light); padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; border-left: 4px solid var(--govt-blue); border-right: none; border-top: none; border-bottom: none;">
+                        <legend style="margin-bottom: 0.75rem; font-weight: 600; color: var(--govt-blue-dark);">
+                            <i class="fas fa-clipboard-list" aria-hidden="true"></i> Select Your Exam Type:
+                        </legend>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem;">
+                            <label style="display: flex; align-items: center; padding: 0.5rem; background-color: white; border: 1px solid var(--gray-300); border-radius: 4px;">
+                                <input type="radio" name="exam-type" value="railway_teacher" checked style="margin-right: 0.5rem;">
+                                RRB Railway Teacher
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.5rem; background-color: white; border: 1px solid var(--gray-300); border-radius: 4px;">
+                                <input type="radio" name="exam-type" value="ntpc_ug" style="margin-right: 0.5rem;">
+                                RRB NTPC UG
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.5rem; background-color: white; border: 1px solid var(--gray-300); border-radius: 4px;">
+                                <input type="radio" name="exam-type" value="ssc_selection_post" style="margin-right: 0.5rem;">
+                                SSC Selection Post Phase 13
+                            </label>
+                            <label style="display: flex; align-items: center; padding: 0.5rem; background-color: white; border: 1px solid var(--gray-300); border-radius: 4px;">
+                                <input type="radio" name="exam-type" value="ib_security_assistant" style="margin-right: 0.5rem;">
+                                IB Security Assistant
+                            </label>
+                        </div>
+                        <small style="display: block; margin-top: 0.75rem; color: var(--gray-700);">
+                            <i class="fas fa-info-circle" aria-hidden="true"></i> Select the exam type for which you want to analyze results
+                        </small>
+                    </fieldset>
+
+                    <form action="/extract" method="post" class="search-form">
+                        <div class="form-tabs" role="tablist">
+                            <div class="tab-headers">
+                                <button type="button" role="tab" class="tab-header active" data-tab="url-tab" aria-selected="true" aria-controls="url-tab" id="url-tab-btn">
+                                    <i class="fas fa-link" aria-hidden="true"></i> URL Input
+                                </button>
+                                <button type="button" role="tab" class="tab-header" data-tab="html-tab" aria-selected="false" aria-controls="html-tab" id="html-tab-btn">
+                                    <i class="fas fa-code" aria-hidden="true"></i> HTML Input
+                                </button>
+                            </div>
+                            
+                            <div class="tab-content">
+                                <div class="tab active" role="tabpanel" id="url-tab" aria-labelledby="url-tab-btn">
+                                    <div class="form-group">
+                                        <label for="url"><i class="fas fa-globe" aria-hidden="true"></i> Enter Exam Result URL:</label>
+                                        <input type="url" id="url" name="url" placeholder="https://example.com/exam-result" class="form-control" aria-describedby="url-help">
+                                        <small id="url-help">Enter the full URL of your exam result page</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="tab" role="tabpanel" id="html-tab" aria-labelledby="html-tab-btn">
+                                    <div class="form-group">
+                                        <label for="htmlContent"><i class="fas fa-file-code" aria-hidden="true"></i> Paste HTML Content:</label>
+                                        <textarea id="htmlContent" name="htmlContent" rows="10" class="form-control" placeholder="Paste the HTML source code of your exam result page here" aria-describedby="html-help"></textarea>
+                                        <small id="html-help">Copy the entire HTML source of your result page and paste it here</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="text-align: center;">
+                            <button type="submit" class="btn btn-accent">
+                                <i class="fas fa-search" aria-hidden="true"></i> Extract Results
+                            </button>
+                        </div>
+
+                        <div style="background-color: var(--important-notice-bg); border: 1px dashed var(--important-notice-border); border-radius: 4px; padding: 0.75rem; margin-top: 1rem; font-size: 0.9rem;">
+                            <p style="margin: 0;"><i class="fas fa-shield-alt" style="color: var(--primary-color);" aria-hidden="true"></i> <strong>Privacy Note:</strong> Your exam data is processed locally and is never stored on our servers. We respect your privacy.</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <section class="features" aria-labelledby="features-heading" style="margin-top: 2rem;">
+                <h2 id="features-heading" class="visually-hidden">Key Features</h2>
+                <div class="feature">
+                    <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                    <h3>Instant Analysis</h3>
+                    <p>Get immediate feedback on your exam performance with question-by-question breakdown</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-download" aria-hidden="true"></i>
+                    <h3>Download Results</h3>
+                    <p>Export your results in CSV or JSON format for future reference and analysis</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                    <h3>Performance Stats</h3>
+                    <p>View detailed statistics to identify strengths and areas for improvement</p>
+                </div>
+            </section>
+
+            <!-- Supported Exams Section -->
+            <section class="card" style="margin-top: 2rem;" aria-labelledby="supported-exams-heading">
+                <h2 id="supported-exams-heading"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Supported Exam Types</h2>
+                <div class="card-content">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+                        <article style="border: 1px solid var(--gray-300); border-radius: 4px; padding: 1rem; background-color: white;">
+                            <h3 style="font-size: 1.1rem; color: var(--govt-blue); margin-bottom: 0.5rem;">
+                                <i class="fas fa-train"></i> RRB Railway Teacher
+                            </h3>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">Comprehensive analysis for Railway Teaching positions including subject-wise performance.</p>
+                        </article>
+                        <article style="border: 1px solid var(--gray-300); border-radius: 4px; padding: 1rem; background-color: white;">
+                            <h3 style="font-size: 1.1rem; color: var(--govt-blue); margin-bottom: 0.5rem;">
+                                <i class="fas fa-train"></i> RRB NTPC UG
+                            </h3>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">Detailed breakdown for Non-Technical Popular Categories undergraduate exam results.</p>
+                        </article>
+                        <article style="border: 1px solid var(--gray-300); border-radius: 4px; padding: 1rem; background-color: white;">
+                            <h3 style="font-size: 1.1rem; color: var(--govt-blue); margin-bottom: 0.5rem;">
+                                <i class="fas fa-user-tie"></i> SSC Selection Post Phase 13
+                            </h3>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">Staff Selection Commission selection process analysis with detailed metrics.</p>
+                        </article>
+                        <article style="border: 1px solid var(--gray-300); border-radius: 4px; padding: 1rem; background-color: white;">
+                            <h3 style="font-size: 1.1rem; color: var(--govt-blue); margin-bottom: 0.5rem;">
+                                <i class="fas fa-shield-alt"></i> IB Security Assistant
+                            </h3>
+                            <p style="font-size: 0.9rem; margin-bottom: 0;">Intelligence Bureau Security Assistant exam result parser with accuracy metrics.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- How to Use Section -->
+            <section class="card" style="margin-top: 2rem;">
+                <h2><i class="fas fa-question-circle"></i> How to Use This Tool</h2>
+                <div class="card-content">
+                    <ol style="line-height: 1.8; color: var(--gray-800);">
+                        <li><strong>Select Your Exam Type:</strong> Choose the exam from the available options (Railway Teacher, NTPC, SSC, etc.)</li>
+                        <li><strong>Choose Input Method:</strong> You can either paste the URL of your result page or copy-paste the HTML content directly</li>
+                        <li><strong>Submit for Analysis:</strong> Click the "Extract Results" button to start the analysis</li>
+                        <li><strong>View Results:</strong> Get instant feedback with question-wise breakdown, accuracy percentage, and section-wise analysis</li>
+                        <li><strong>Download:</strong> Export your results in CSV or JSON format for future reference</li>
+                    </ol>
+                    <div style="background-color: #e3f2fd; border-left: 4px solid #2196f3; padding: 1rem; margin-top: 1rem; border-radius: 4px;">
+                        <strong style="color: #1976d2;"><i class="fas fa-lightbulb"></i> Pro Tip:</strong>
+                        <p style="margin: 0.5rem 0 0 0; color: #424242;">For best results, use the URL method if the result page is publicly accessible. Use HTML paste method if you need to log in to view your results.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>सरकारी नौकरी रिजल्ट</h3>
+                <p>A free tool to help government job aspirants analyze their exam performance and prepare better for future examinations.</p>
+                <div class="social-icons">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('exam_tools') }}">Exam Tools</a></li>
+                    <li><a href="{{ url_for('job_listings') }}">Latest Jobs</a></li>
+                    <li><a href="{{ url_for('about') }}">About Us</a></li>
+                    <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Important</h3>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Disclaimer</a></li>
+                    <li><a href="#">Sitemap</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {{ now.year }} सरकारी नौकरी रिजल्ट. All Rights Reserved | This is not an official Government website</p>
+        </div>
+    </footer>
+
+    <div class="mobile-action-bar" role="navigation" aria-label="Quick actions">
+        <a href="{{ url_for('index') }}" class="action-btn" aria-label="Home">
+            <i class="fas fa-home" aria-hidden="true"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('exam_tools') }}" class="action-btn" aria-label="Exam Tools">
+            <i class="fas fa-tools" aria-hidden="true"></i>
+            <span>Tools</span>
+        </a>
+        <a href="{{ url_for('job_listings') }}" class="action-btn" aria-label="Job Listings">
+            <i class="fas fa-briefcase" aria-hidden="true"></i>
+            <span>Jobs</span>
+        </a>
+        <a href="#main-content" class="action-btn" aria-label="Scroll to top">
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+            <span>Top</span>
+        </a>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+</body>
+</html>

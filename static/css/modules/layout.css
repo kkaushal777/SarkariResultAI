@@ -1,0 +1,431 @@
+/* Layout */
+/* Layout */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4) var(--space-7);
+    flex: 1;
+}
+
+.card {
+    background: white;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    padding: 0;
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--gray-300);
+    overflow: hidden;
+}
+
+.card h2 {
+    background-color: var(--govt-blue);
+    color: white;
+    padding: var(--space-4) var(--space-5);
+    margin: 0;
+    font-size: 1.3rem;
+    border-bottom: 3px solid var(--brand-primary);
+}
+
+.card-content {
+    padding: var(--space-5);
+}
+
+header {
+    position: relative;
+    z-index: var(--z-sticky);
+    background: white;
+}
+
+/* Red banner section - similar to SarkariResult.com */
+header .logo {
+    background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+    text-align: center;
+    padding: 1.2rem 0 0.8rem;
+    position: relative;
+}
+
+header .logo-text {
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+header .logo-text i {
+    font-size: 1.8rem;
+}
+
+header .logo-text span:first-of-type {
+    display: block;
+    font-size: 2rem;
+}
+
+header .logo-text span:last-of-type {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: none;
+}
+
+/* Desktop navigation - navy blue bar - STICKY */
+header nav {
+    background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    display: flex;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+}
+
+header nav ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+}
+
+header nav ul li {
+    margin: 0;
+    position: relative;
+}
+
+header nav ul li a {
+    color: white;
+    padding: 0.9rem 1.8rem;
+    font-weight: 500;
+    display: block;
+    text-transform: capitalize;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    position: relative;
+    border-right: 1px solid rgba(255,255,255,0.1);
+}
+
+header nav ul li:last-child a {
+    border-right: none;
+}
+
+header nav ul li a:hover,
+header nav ul li a[aria-current="page"] {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    text-decoration: none;
+}
+
+header nav ul li a::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: #ffc107;
+    transition: width 0.3s ease;
+}
+
+header nav ul li a:hover::after,
+header nav ul li a[aria-current="page"]::after {
+    width: 100%;
+}
+
+/* Dropdown menu for "More" */
+.more-dropdown {
+    position: relative;
+}
+
+.more-toggle {
+    cursor: pointer;
+}
+
+.more-toggle i {
+    font-size: 0.75rem;
+    margin-left: 0.25rem;
+    transition: transform 0.3s ease;
+}
+
+.more-dropdown:hover .more-toggle i {
+    transform: rotate(180deg);
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    min-width: 200px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    border-radius: 4px;
+    padding: 0.5rem 0;
+    z-index: 1000;
+    list-style: none;
+    margin: 0;
+}
+
+.more-dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu li {
+    border-right: none !important;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.dropdown-menu li:last-child {
+    border-bottom: none;
+}
+
+.dropdown-menu li a {
+    color: #333 !important;
+    padding: 0.75rem 1.25rem !important;
+    border-right: none !important;
+    font-size: 0.9rem !important;
+    display: block;
+}
+
+.dropdown-menu li a:hover {
+    background: #f5f5f5 !important;
+    color: #1a237e !important;
+    padding-left: 1.5rem !important;
+}
+
+.dropdown-menu li a::after {
+    display: none !important;
+}
+
+.hero {
+    background: url('../img/india-flag-bg.jpg') center/cover no-repeat;
+    position: relative;
+    color: white;
+    padding: var(--space-7) var(--space-5);
+    text-align: center;
+    margin-bottom: var(--space-4);
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--hero-overlay);
+    z-index: 1;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-content h2 {
+    color: white;
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--space-4);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    font-weight: 700;
+}
+
+.hero-content p {
+    font-size: var(--font-size-lg);
+    max-width: 700px;
+    margin: 0 auto;
+    color: #ffffff;
+}
+
+.important-notices {
+    background-color: var(--notice-bg);
+    border: 1px solid var(--notice-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+    margin: 0 auto var(--space-6);
+    max-width: 1000px;
+}
+
+.important-notices h3 {
+    color: var(--brand-primary-dark);
+    font-size: 1.1rem;
+    margin-bottom: var(--space-3);
+    display: flex;
+    align-items: center;
+}
+
+.important-notices h3 i {
+    margin-right: var(--space-2);
+    color: var(--brand-primary);
+}
+
+.notice-list {
+    list-style: none;
+}
+
+.notice-list li {
+    padding: var(--space-2) 0;
+    border-bottom: 1px dashed var(--gray-300);
+    display: flex;
+    align-items: center;
+}
+
+.notice-list li:last-child {
+    border-bottom: none;
+}
+
+.notice-list li i {
+    color: var(--brand-primary);
+    margin-right: var(--space-2);
+    font-size: 0.8rem;
+}
+
+.notice-list li .notice-date {
+    background-color: var(--govt-blue-light);
+    color: var(--govt-blue);
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    margin-right: var(--space-3);
+    font-size: 0.8rem;
+    font-weight: 500;
+    min-width: 90px;
+    text-align: center;
+}
+
+.notice-list li a {
+    color: var(--govt-blue);
+    font-weight: 500;
+}
+
+.notice-list li .new-tag {
+    background-color: var(--brand-primary);
+    color: white;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-left: var(--space-2);
+}
+
+footer {
+    background-color: var(--govt-blue-dark);
+    color: white;
+    margin-top: auto;
+    border-top: 5px solid var(--brand-primary);
+}
+
+.footer-logos {
+    text-align: center;
+    padding: var(--space-5);
+    background-color: rgba(255, 255, 255, 0.05);
+    margin-bottom: var(--space-4);
+}
+
+.footer-logos img {
+    height: 40px;
+    margin: 0 var(--space-3);
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+.footer-logos img:hover {
+    opacity: 1;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-6);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: calc(var(--space-7) + 0.5rem) var(--space-4);
+}
+
+.footer-section h3 {
+    color: white;
+    margin-bottom: var(--space-3);
+    font-size: 1.2rem;
+    position: relative;
+    padding-bottom: var(--space-3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.footer-section h3::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background-color: var(--brand-primary);
+}
+
+.footer-section ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.footer-section ul li {
+    margin-bottom: var(--space-3);
+    position: relative;
+    padding-left: var(--space-4);
+}
+
+.footer-section ul li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--brand-primary);
+}
+
+.footer-section ul li a {
+    color: var(--gray-300);
+    transition: all 0.3s ease;
+}
+
+.footer-section ul li a:hover {
+    color: white;
+    text-decoration: none;
+    padding-left: 5px;
+}
+
+.footer-section .social-icons {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.footer-section .social-icons a {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.footer-section .social-icons a:hover {
+    background-color: var(--brand-primary);
+    transform: translateY(-5px);
+}
+
+.footer-bottom {
+    background-color: rgba(0, 0, 0, 0.3);
+    text-align: center;
+    padding: var(--space-4);
+    color: var(--gray-400);
+    font-size: var(--font-size-sm);
+}
+
+.footer-bottom p {
+    margin: 0;
+}

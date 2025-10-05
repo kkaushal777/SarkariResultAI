@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarkari Naukari Result Checker - Analyze Your Government Exam Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
+            <span class="hamburger" aria-hidden="true"></span>
+        </button>
+        <div class="logo">
+            <div class="logo-text" aria-label="Sarkari Naukari Result Checker">
+                <span lang="hi">सरकारी नौकरी रिजल्ट</span>
+                <span>SarkariResultAI.com</span>
+            </div>
+        </div>
+        <nav id="main-nav" role="navigation" aria-label="Main navigation">
+            <ul>
+                <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a></li>
+                <li><a href="{{ url_for('job_listings', category='latest') }}">Latest Job</a></li>
+                <li><a href="{{ url_for('job_listings', category='admit_card') }}">Admit Card</a></li>
+                <li><a href="{{ url_for('job_listings', category='result') }}">Result</a></li>
+                <li><a href="{{ url_for('job_listings', category='admission') }}">Admission</a></li>
+                <li><a href="{{ url_for('job_listings', category='syllabus') }}">Syllabus</a></li>
+                <li><a href="{{ url_for('job_listings', category='answer_key') }}">Answer Key</a></li>
+                <li><a href="{{ url_for('exam_tools') }}">Exam Tools</a></li>
+                <li class="more-dropdown">
+                    <a href="#" class="more-toggle">More <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ url_for('about') }}">About</a></li>
+                        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                        <li><a href="{{ url_for('job_listings') }}">All Jobs</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <!-- Intro section similar to SarkariResult.com -->
+        <div class="intro-section">
+            <div class="container" style="max-width: 1000px; text-align: center">
+                <p style="margin: 0.5rem 0; font-size: 0.95rem; line-height: 1.6; color: #333;">
+                    <strong>Sarkari Result</strong> Get Online Form, Results, Admit Card, Answer Key, Syllabus, Career News, Sarkari Yojana, Scholarship, Sarkari Notice etc.
+                </p>
+                <div style="display: inline-flex; align-items: center; background: black; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; margin: 0.5rem 0;">
+                    <span style="width: 8px; height: 8px; background: red; border-radius: 50%; margin-right: 0.5rem; animation: pulse 1.5s infinite;"></span>
+                    <strong>LIVE</strong>
+                </div>
+                <a href="https://wa.me/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 0.5rem; background: #25D366; color: white; padding: 0.75rem 1.5rem; border-radius: 25px; text-decoration: none; font-weight: 600; margin: 1rem 0; transition: transform 0.2s;">
+                    <i class="fab fa-whatsapp" style="font-size: 1.2rem;"></i>
+                    Join WhatsApp
+                </a>
+                <div style="margin-top: 1rem;">
+                    <a href="#tools" style="color: #0066cc; font-weight: 600; text-decoration: none; font-size: 1.1rem;">SarkariResult Tools</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colorful CTA Buttons Grid -->
+        <div class="cta-grid-section">
+            <div class="container" style="max-width: 1200px;">
+                <div class="cta-grid">
+                    <a href="{{ url_for('job_details', job_id='upsc-epfo-ssa') }}" class="cta-card" style="background: linear-gradient(135deg, #e53935 0%, #d32f2f 100%);">
+                        <strong>UPSC EPFO Social Security Assistant (SSA Posts)</strong>
+                    </a>
+                    <a href="{{ url_for('job_details', job_id='ssc-cgl') }}" class="cta-card" style="background: linear-gradient(135deg, #ff6f00 0%, #f57c00 100%);">
+                        <strong>SSC CGL Tier II Admit Card 2025</strong>
+                    </a>
+                    <a href="{{ url_for('job_details', job_id='aiims-norcet-9') }}" class="cta-card" style="background: linear-gradient(135deg, #d81b60 0%, #c2185b 100%);">
+                        <strong>AIIMS Nursing Officer NORCET 9 Result</strong>
+                    </a>
+                    <a href="{{ url_for('job_details', job_id='ibps-po') }}" class="cta-card" style="background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);">
+                        <strong>IBPS PO Mains Result 2025</strong>
+                    </a>
+                    <a href="{{ url_for('job_details', job_id='railway-blw') }}" class="cta-card" style="background: linear-gradient(135deg, #7cb342 0%, #689f38 100%);">
+                        <strong>Railway BLW Apprentice Online Form 2025</strong>
+                    </a>
+                    <a href="{{ url_for('job_details', job_id='upsc-cse') }}" class="cta-card" style="background: linear-gradient(135deg, #00acc1 0%, #0097a7 100%);">
+                        <strong>UPSC CSE Prelims Answer Key 2025</strong>
+                    </a>
+                    <a href="{{ url_for('job_listings', category='admission') }}" class="cta-card" style="background: linear-gradient(135deg, #5e35b1 0%, #512da8 100%);">
+                        <strong>UP Scholarship Online Form 2025-26</strong>
+                    </a>
+                    <a href="{{ url_for('job_listings', category='latest') }}" class="cta-card" style="background: linear-gradient(135deg, #00897b 0%, #00796b 100%);">
+                        <strong>UP Police Constable Form (19,220 Post)</strong>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3-column content layout -->
+        <div class="content-columns">
+            <div class="container" style="max-width: 1200px;">
+                <div class="three-column-grid">
+                    <!-- Results Column -->
+                    <div class="content-column">
+                        <h2 class="column-header" style="background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);">Results</h2>
+                        <ul class="content-list">
+                            <li><a href="{{ url_for('job_details', job_id='aiims-norcet-9') }}">AIIMS Nursing Officer NORCEE I 9th Phase Stage-II Result 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='result') }}">UPSC NDA II Result 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='result') }}">Railway RRB ALP 01/2024 CBAT Result With Score Card 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='result') }}">BPSSC ASI Steno Marks 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='result') }}">SSC Selection Phase 13 Answer Key 2025 – Out</a></li>
+                        </ul>
+                        <div style="text-align: right; padding: 0.25rem 0.5rem; border-top: 1px solid #f0f0f0;">
+                            <a href="{{ url_for('job_listings', category='result') }}" style="color: #0066cc; text-decoration: none; font-size: 0.8rem; font-weight: 500;">View More »</a>
+                        </div>
+                    </div>
+
+                    <!-- Latest Jobs Column -->
+                    <div class="content-column">
+                        <h2 class="column-header" style="background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);">Latest Jobs</h2>
+                        <ul class="content-list">
+                            <li><a href="{{ url_for('job_details', job_id='upsc-epfo-ssa') }}">UPSC EPFO Social Security Assistant Recruitment 2025</a></li>
+                            <li><a href="{{ url_for('job_details', job_id='railway-blw') }}">Railway BLW Apprentice Online Form 2025</a></li>
+                            <li><a href="{{ url_for('job_listings', category='latest') }}">Bihar STET 2025 Online Form – Last Date Today</a></li>
+                            <li><a href="{{ url_for('job_listings', category='latest') }}">Bihar Police CSBC Constable Online Form 2025</a></li>
+                            <li><a href="{{ url_for('job_listings', category='latest') }}">DSSSB TGT Teacher Online Form 2025</a></li>
+                        </ul>
+                        <div style="text-align: right; padding: 0.25rem 0.5rem; border-top: 1px solid #f0f0f0;">
+                            <a href="{{ url_for('job_listings', category='latest') }}" style="color: #0066cc; text-decoration: none; font-size: 0.8rem; font-weight: 500;">View More »</a>
+                        </div>
+                    </div>
+
+                    <!-- Admit Cards Column -->
+                    <div class="content-column">
+                        <h2 class="column-header" style="background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);">Admit Cards</h2>
+                        <ul class="content-list">
+                            <li><a href="{{ url_for('job_details', job_id='ssc-cgl') }}">SSC CGL Tier II Admit Card 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='admit_card') }}">IB JI Intelligence Officer (Tech) I Exam City/Exam Centre 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='admit_card') }}">SSC CGl Tier – I Re Exam Date 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='admit_card') }}">RRB NTPC Graduate CBT-02 Exam City Details 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='admit_card') }}">SAV Bihar Class 6 Dummy Admit Card 2026-27 – Out</a></li>
+                        </ul>
+                        <div style="text-align: right; padding: 0.25rem 0.5rem; border-top: 1px solid #f0f0f0;">
+                            <a href="{{ url_for('job_listings', category='admit_card') }}" style="color: #0066cc; text-decoration: none; font-size: 0.8rem; font-weight: 500;">View More »</a>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Column -->
+                    <div class="content-column">
+                        <h2 class="column-header" style="background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);">Upcoming</h2>
+                        <ul class="content-list">
+                            <li><a href="{{ url_for('job_listings', category='admission') }}">UPSC CSE 2026 Notification – Expected Soon</a></li>
+                            <li><a href="{{ url_for('job_listings', category='admission') }}">RRB Group D 2025 Recruitment – Coming Soon</a></li>
+                            <li><a href="{{ url_for('job_listings', category='admission') }}">SSC CHSL 2025 Notification – Expected</a></li>
+                            <li><a href="{{ url_for('job_listings', category='admission') }}">IBPS Clerk 2025 – Upcoming</a></li>
+                            <li><a href="{{ url_for('job_listings', category='admission') }}">SBI PO 2025 Recruitment – Soon</a></li>
+                        </ul>
+                        <div style="text-align: right; padding: 0.25rem 0.5rem; border-top: 1px solid #f0f0f0;">
+                            <a href="{{ url_for('job_listings', category='admission') }}" style="color: #0066cc; text-decoration: none; font-size: 0.8rem; font-weight: 500;">View More »</a>
+                        </div>
+                    </div>
+
+                    <!-- Answer Keys Column -->
+                    <div class="content-column">
+                        <h2 class="column-header" style="background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);">Answer Keys</h2>
+                        <ul class="content-list">
+                            <li><a href="{{ url_for('job_details', job_id='upsc-cse') }}">UPSC EPFO Answer Key 2025 – Available</a></li>
+                            <li><a href="{{ url_for('job_details', job_id='ibps-po') }}">IBPS RRB Answer Key 2025 – Released</a></li>
+                            <li><a href="{{ url_for('job_listings', category='answer_key') }}">SSC CGL Tier I Answer Key 2025 – Released</a></li>
+                            <li><a href="{{ url_for('job_listings', category='answer_key') }}">RRB NTPC Answer Key 2025 – Out</a></li>
+                            <li><a href="{{ url_for('job_listings', category='answer_key') }}">Bihar Police Constable Answer Key – Out</a></li>
+                        </ul>
+                        <div style="text-align: right; padding: 0.25rem 0.5rem; border-top: 1px solid #f0f0f0;">
+                            <a href="{{ url_for('job_listings', category='answer_key') }}" style="color: #0066cc; text-decoration: none; font-size: 0.8rem; font-weight: 500;">View More »</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call-to-Action for Exam Tools -->
+        <div class="container" style="margin-top: 2rem;">
+            <div class="card" style="background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%); color: white; text-align: center;">
+                <div class="card-content" style="padding: 3rem 2rem;">
+                    <i class="fas fa-tools" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.9;"></i>
+                    <h2 style="color: white; font-size: 2rem; margin-bottom: 1rem;">Analyze Your Exam Results</h2>
+                    <p style="font-size: 1.1rem; margin-bottom: 2rem; color: rgba(255,255,255,0.95); max-width: 700px; margin-left: auto; margin-right: auto;">
+                        Use our advanced exam result extraction tool to get instant feedback on your performance. 
+                        Supports Railway, SSC, and other government exams.
+                    </p>
+                    <a href="{{ url_for('exam_tools') }}" class="btn" style="background: white; color: #1a237e; padding: 1rem 2.5rem; font-size: 1.1rem; font-weight: 600; text-decoration: none; display: inline-block; border-radius: 4px; transition: transform 0.3s;">
+                        <i class="fas fa-arrow-right"></i> Go to Exam Tools
+                    </a>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div class="container">
+        <!-- Supported exams section -->
+        <section class="card" style="margin-top: 2rem;" aria-labelledby="supported-exams-heading">
+            <h2 id="supported-exams-heading"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Supported Exam Types</h2>
+            <div class="card-content">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+                    <article style="border: 1px solid var(--gray-300); border-radius: 4px; padding: 1rem; background-color: white;">
+                        <h3 style="font-size: 1.1rem; color: var(--govt-blue); margin-bottom: 0.5rem;">RRB Railway Teacher</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 0;">Comprehensive analysis for Railway Teaching positions including subject-wise performance.</p>
+                    </article>
+                    <article style="border: 1px solid var(--gray-300); border-radius: 4px; padding: 1rem; background-color: white;">
+                        <h3 style="font-size: 1.1rem; color: var(--govt-blue); margin-bottom: 0.5rem;">RRB NTPC UG</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 0;">Detailed breakdown for Non-Technical Popular Categories undergraduate exam results.</p>
+                    </article>
+                    <article style="border: 1px solid var(--gray-300); border-radius: 4px; padding: 1rem; background-color: white;">
+                        <h3 style="font-size: 1.1rem; color: var(--govt-blue); margin-bottom: 0.5rem;">SSC Selection Post Phase 13</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 0;">Staff Selection Commission exam result analysis with section-wise performance metrics.</p>
+                    </article>
+                    <article style="border: 1px solid var(--gray-300); border-radius: 4px; padding: 1rem; background-color: white;">
+                        <h3 style="font-size: 1.1rem; color: var(--govt-blue); margin-bottom: 0.5rem;">IB Security Assistant</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 0;">Intelligence Bureau Security Assistant exam result analyzer with detailed analytics.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer role="contentinfo">
+        <div class="footer-logos" aria-hidden="true">
+            <img src="https://www.india.gov.in/sites/upload_files/npi/files/spotlights/NIC-Spotlight.png" 
+                 alt="" loading="lazy">
+            <img src="https://www.india.gov.in/sites/upload_files/npi/files/footer_meity.png" 
+                 alt="" loading="lazy">
+            <img src="https://www.india.gov.in/sites/upload_files/npi/files/spotlights/data-gov-in.png" 
+                 alt="" loading="lazy">
+        </div>
+        
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Sarkari Naukari Result Checker</h3>
+                <p>A free tool to help government job aspirants analyze their exam performance and improve their preparation strategy.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}">About</a></li>
+                    <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                    <li><a href="#" aria-label="Frequently Asked Questions">FAQs</a></li>
+                    <li><a href="#" aria-label="Privacy policy information">Privacy Policy</a></li>
+                    <li><a href="#" aria-label="Terms and conditions of use">Terms of Use</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Connect With Us</h3>
+                <div class="social-icons">
+                    <a href="#" aria-label="Follow us on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+                    <a href="#" aria-label="Follow us on Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+                    <a href="#" aria-label="Follow us on Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                    <a href="#" aria-label="Join our Telegram channel"><i class="fab fa-telegram" aria-hidden="true"></i></a>
+                    <a href="#" aria-label="Subscribe to our YouTube channel"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+                </div>
+                <address style="margin-top: 1rem; font-size: 0.9rem; font-style: normal;">
+                    <i class="fas fa-envelope" aria-hidden="true"></i> Email: <a href="mailto:support@sarkarinaukarihelp.in">support@sarkarinaukarihelp.in</a><br>
+                    <i class="fas fa-phone-alt" aria-hidden="true"></i> Helpline: +91-XXXXX-XXXXX
+                </address>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; {{ now.year }} Sarkari Naukari Result Checker. All Rights Reserved | This is not an official Government website</p>
+        </div>
+    </footer>
+
+    <!-- Mobile action bar -->
+    <div class="mobile-action-bar" role="toolbar" aria-label="Quick actions">
+        <a href="#main-content" class="action-btn" aria-label="Extract exam results">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <span>Extract</span>
+        </a>
+        <a href="{{ url_for('job_listings') }}" class="action-btn" aria-label="Browse job listings">
+            <i class="fas fa-briefcase" aria-hidden="true"></i>
+            <span>Jobs</span>
+        </a>
+        <a href="{{ url_for('about') }}" class="action-btn" aria-label="About this tool">
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
+            <span>About</span>
+        </a>
+        <a href="{{ url_for('contact') }}" class="action-btn" aria-label="Contact support">
+            <i class="fas fa-envelope" aria-hidden="true"></i>
+            <span>Contact</span>
+        </a>
+    </div>
+    
+    <div id="status-messages" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sarkari-features.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+</body>
+</html>

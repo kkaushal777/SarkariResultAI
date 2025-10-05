@@ -1,0 +1,40 @@
+{
+  "name": "RRB NTPC UG",
+  "marking_scheme": {
+    "correct": 1,
+    "incorrect": -0.33,
+    "not_answered": 0
+  },
+  "sections": [
+    "General Awareness",
+    "Mathematics",
+    "General Intelligence and Reasoning",
+    "General Science"
+  ],
+  "keywords": [
+    "RRB",
+    "NTPC",
+    "Non-Technical Popular Categories",
+    "Railway Recruitment Board",
+    "UG",
+    "Under Graduate"
+  ],
+  "selectors": {
+    "question_blocks": [
+      "div.question-container",
+      "div.question",
+      "div.questionBox",
+      "div.ques-area"
+    ],
+    "options": [
+      "div.option",
+      "div.option-container",
+      "input[type=radio]"
+    ],
+    "sections": [
+      "div.section-heading",
+      "div.section",
+      "h3.section-title"
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - सरकारी नौकरी रिजल्ट</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <header role="banner">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation menu">
+            <span class="hamburger" aria-hidden="true"></span>
+        </button>
+        <div class="logo">
+            <div class="logo-text" aria-label="Sarkari Naukari Result Checker">
+                <span lang="hi">सरकारी नौकरी रिजल्ट</span>
+                <span>SarkariResultAI.com</span>
+            </div>
+        </div>
+        <nav id="main-nav" role="navigation" aria-label="Main navigation">
+            <ul>
+                <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a></li>
+                <li><a href="{{ url_for('job_listings', category='latest') }}">Latest Job</a></li>
+                <li><a href="{{ url_for('job_listings', category='admit_card') }}">Admit Card</a></li>
+                <li><a href="{{ url_for('job_listings', category='result') }}">Result</a></li>
+                <li><a href="{{ url_for('job_listings', category='admission') }}">Admission</a></li>
+                <li><a href="{{ url_for('job_listings', category='syllabus') }}">Syllabus</a></li>
+                <li><a href="{{ url_for('job_listings', category='answer_key') }}">Answer Key</a></li>
+                <li><a href="{{ url_for('exam_tools') }}">Exam Tools</a></li>
+                <li class="more-dropdown">
+                    <a href="#" class="more-toggle">More <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ url_for('about') }}">About</a></li>
+                        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                        <li><a href="{{ url_for('job_listings') }}">All Jobs</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+    <div class="container">
+        <div class="card error-panel">
+            <h2 style="color: #e74c3c; border-bottom: 2px solid #e74c3c; padding-bottom: 10px;">
+                <i class="fas fa-exclamation-triangle"></i> System Error
+            </h2>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <img src="https://www.india.gov.in/sites/upload_files/npi/files/spotlight/emblem-dark.png" 
+                     alt="Government Emblem" style="height: 80px; margin-bottom: 20px;">
+                
+                <div class="error-message" style="background-color: #f8d7da; border: 1px solid #f5c6cb; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+                    <p style="margin: 0; color: #721c24; font-size: 16px;">{{ error }}</p>
+                    
+                    {% if error_code %}
+                    <div style="margin-top: 10px; font-size: 14px; color: #555;">
+                        Error Code: <span style="font-family: monospace; background-color: #eee; padding: 2px 5px; border-radius: 3px;">{{ error_code }}</span>
+                        {% if transaction_id %}
+                        <br>
+                        Transaction ID: <span style="font-family: monospace; background-color: #eee; padding: 2px 5px; border-radius: 3px;">{{ transaction_id }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: var(--govt-blue-dark);">Possible Solutions:</h4>
+                    <ul style="text-align: left; margin-left: 20px;">
+                        <li>Check if the URL or HTML content provided is correct</li>
+                        <li>Ensure the exam result page is from a supported format</li>
+                        <li>Try refreshing the page and submitting again</li>
+                        <li>If the problem persists, contact our support team</li>
+                    </ul>
+                </div>
+                
+                <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-right: 10px;">
+                    <i class="fas fa-home"></i> Go Back to Home
+                </a>
+                <a href="{{ url_for('contact') }}" class="btn btn-secondary">
+                    <i class="fas fa-envelope"></i> Contact Support
+                </a>
+            </div>
+            
+            <div style="margin-top: 30px; border-top: 1px dashed #ddd; padding-top: 20px; text-align: center; font-size: 14px; color: #777;">
+                If you continue to experience this issue, please report it to our technical team with the error details above.
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>सरकारी नौकरी रिजल्ट</h3>
+                <p>A free tool to help government job aspirants analyze their exam performance</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('job_listings') }}">Jobs</a></li>
+                    <li><a href="{{ url_for('about') }}">About</a></li>
+                    <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {{ now.year }} सरकारी नौकरी रिजल्ट. All rights reserved.</p>
+        </div>
+    </footer>
+    </main>
+
+    <div class="mobile-action-bar" role="navigation" aria-label="Quick actions">
+        <a href="{{ url_for('index') }}" class="action-btn" aria-label="Home">
+            <i class="fas fa-home" aria-hidden="true"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ url_for('job_listings') }}" class="action-btn" aria-label="Job Listings">
+            <i class="fas fa-briefcase" aria-hidden="true"></i>
+            <span>Jobs</span>
+        </a>
+        <a href="#main-content" class="action-btn" aria-label="Scroll to top">
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+            <span>Top</span>
+        </a>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+</body>
+</html>

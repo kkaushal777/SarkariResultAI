@@ -1,0 +1,8 @@
+/* Centralized module loader for legacy entry point */
+@import url('./modules/tokens.css');
+@import url('./modules/base.css');
+@import url('./modules/layout.css');
+@import url('./modules/components.css');
+@import url('./modules/utilities.css');
+@import url('./modules/navigation.css');
+@import url('./modules/sarkari-layout.css');
